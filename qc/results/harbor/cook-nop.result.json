@@ -1,9 +1,9 @@
 {
     "schema_version": 1,
-    "id": "4ea504fd-2a5d-4da9-9f72-855f75dca196",
-    "started_at": "2026-12-08T04:34:30.993041",
-    "updated_at": "2026-12-08T04:37:04.916896",
-    "finished_at": "2026-12-08T04:37:04.916896",
+    "id": "4c64dcdc-dccf-40ca-8214-6068e3058ff2",
+    "started_at": "2026-12-08T15:54:36.492593",
+    "updated_at": "2026-12-08T15:56:24.099742",
+    "finished_at": "2026-12-08T15:56:24.099742",
     "n_total_trials": 1,
     "stats": {
         "n_completed_trials": 1,
@@ -25,7 +25,7 @@
                 "reward_stats": {
                     "reward": {
                         "0.0": [
-                            "cook-meat__pRgAiuj"
+                            "cook-meat__qaiKWzh"
                         ]
                     }
                 },

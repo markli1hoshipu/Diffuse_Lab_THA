@@ -28,7 +28,7 @@
  "fail_reasons": {
   "step_limit": 4
  },
- "wall_s": 127.7,
+ "wall_s": 75.8,
  "results": [
   {
    "task": "cook_meat",
@@ -40,7 +40,7 @@
    "fail_reason": "step_limit",
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 117.6
+   "wall_s": 66.2
   },
   {
    "task": "cook_meat",
@@ -52,7 +52,7 @@
    "fail_reason": "step_limit",
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 118.8
+   "wall_s": 67.2
   },
   {
    "task": "cook_meat",
@@ -64,7 +64,7 @@
    "fail_reason": "step_limit",
    "policy_error": null,
    "policy_s": 0.8,
-   "wall_s": 119.7
+   "wall_s": 68.7
   },
   {
    "task": "cook_meat",
@@ -76,7 +76,7 @@
    "fail_reason": "step_limit",
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 119.7
+   "wall_s": 69.2
   }
  ]
 }

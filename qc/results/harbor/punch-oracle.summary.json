@@ -26,7 +26,7 @@
   }
  },
  "fail_reasons": {},
- "wall_s": 2052.2,
+ "wall_s": 933.1,
  "results": [
   {
    "task": "punch_dual_holes",
@@ -37,8 +37,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 230.0
+   "policy_s": 1.1,
+   "wall_s": 107.8
   },
   {
    "task": "punch_dual_holes",
@@ -49,8 +49,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 228.9
+   "policy_s": 1.1,
+   "wall_s": 107.5
   },
   {
    "task": "punch_dual_holes",
@@ -61,8 +61,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 228.9
+   "policy_s": 1.1,
+   "wall_s": 106.5
   },
   {
    "task": "punch_dual_holes",
@@ -73,8 +73,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 229.3
+   "policy_s": 1.1,
+   "wall_s": 109.4
   },
   {
    "task": "punch_dual_holes",
@@ -85,8 +85,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 226.1
+   "policy_s": 1.0,
+   "wall_s": 102.9
   },
   {
    "task": "punch_dual_holes",
@@ -97,8 +97,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 226.3
+   "policy_s": 1.1,
+   "wall_s": 105.8
   },
   {
    "task": "punch_dual_holes",
@@ -109,8 +109,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 212.2
+   "policy_s": 1.3,
+   "wall_s": 100.0
   },
   {
    "task": "punch_dual_holes",
@@ -121,8 +121,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 229.5
+   "policy_s": 1.3,
+   "wall_s": 106.4
   },
   {
    "task": "punch_dual_holes",
@@ -133,8 +133,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 214.4
+   "policy_s": 1.1,
+   "wall_s": 101.4
   },
   {
    "task": "punch_dual_holes",
@@ -145,8 +145,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 234.3
+   "policy_s": 1.1,
+   "wall_s": 104.0
   },
   {
    "task": "punch_dual_holes",
@@ -157,8 +157,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.7,
-   "wall_s": 254.8
+   "policy_s": 1.5,
+   "wall_s": 126.1
   },
   {
    "task": "punch_dual_holes",
@@ -169,8 +169,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 244.9
+   "policy_s": 1.2,
+   "wall_s": 107.7
   },
   {
    "task": "punch_dual_holes",
@@ -181,8 +181,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 157.2
+   "policy_s": 0.9,
+   "wall_s": 65.0
   },
   {
    "task": "punch_dual_holes",
@@ -193,8 +193,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 218.9
+   "policy_s": 1.1,
+   "wall_s": 104.6
   },
   {
    "task": "punch_dual_holes",
@@ -205,8 +205,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 209.1
+   "policy_s": 1.1,
+   "wall_s": 103.1
   },
   {
    "task": "punch_dual_holes",
@@ -217,8 +217,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 213.1
+   "policy_s": 1.1,
+   "wall_s": 103.2
   },
   {
    "task": "punch_dual_holes",
@@ -229,8 +229,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 214.2
+   "policy_s": 1.0,
+   "wall_s": 97.1
   },
   {
    "task": "punch_dual_holes",
@@ -241,8 +241,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.4,
-   "wall_s": 199.3
+   "policy_s": 1.2,
+   "wall_s": 84.7
   },
   {
    "task": "punch_dual_holes",
@@ -253,8 +253,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 196.2
+   "policy_s": 1.0,
+   "wall_s": 96.6
   },
   {
    "task": "punch_dual_holes",
@@ -265,8 +265,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.3,
-   "wall_s": 209.7
+   "policy_s": 1.1,
+   "wall_s": 108.2
   },
   {
    "task": "punch_dual_holes",
@@ -277,8 +277,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 184.7
+   "policy_s": 0.8,
+   "wall_s": 70.1
   },
   {
    "task": "punch_dual_holes",
@@ -290,7 +290,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 1.0,
-   "wall_s": 166.3
+   "wall_s": 76.2
   },
   {
    "task": "punch_dual_holes",
@@ -302,7 +302,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.9,
-   "wall_s": 194.8
+   "wall_s": 89.8
   },
   {
    "task": "punch_dual_holes",
@@ -313,8 +313,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 169.5
+   "policy_s": 0.7,
+   "wall_s": 82.5
   },
   {
    "task": "punch_dual_holes",
@@ -326,7 +326,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.9,
-   "wall_s": 180.8
+   "wall_s": 87.4
   },
   {
    "task": "punch_dual_holes",
@@ -337,8 +337,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 183.8
+   "policy_s": 0.8,
+   "wall_s": 77.6
   },
   {
    "task": "punch_dual_holes",
@@ -349,8 +349,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 164.0
+   "policy_s": 0.9,
+   "wall_s": 75.6
   },
   {
    "task": "punch_dual_holes",
@@ -362,7 +362,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 1.0,
-   "wall_s": 205.0
+   "wall_s": 91.4
   },
   {
    "task": "punch_dual_holes",
@@ -373,8 +373,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 156.1
+   "policy_s": 0.8,
+   "wall_s": 70.4
   },
   {
    "task": "punch_dual_holes",
@@ -386,7 +386,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.9,
-   "wall_s": 172.2
+   "wall_s": 71.6
   },
   {
    "task": "punch_dual_holes",
@@ -397,8 +397,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 174.0
+   "policy_s": 0.9,
+   "wall_s": 85.3
   },
   {
    "task": "punch_dual_holes",
@@ -409,8 +409,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 174.2
+   "policy_s": 0.8,
+   "wall_s": 73.3
   },
   {
    "task": "punch_dual_holes",
@@ -421,8 +421,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 161.6
+   "policy_s": 0.8,
+   "wall_s": 78.1
   },
   {
    "task": "punch_dual_holes",
@@ -433,8 +433,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 169.9
+   "policy_s": 0.7,
+   "wall_s": 72.1
   },
   {
    "task": "punch_dual_holes",
@@ -445,8 +445,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 172.6
+   "policy_s": 0.9,
+   "wall_s": 68.1
   },
   {
    "task": "punch_dual_holes",
@@ -457,8 +457,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 186.3
+   "policy_s": 0.9,
+   "wall_s": 88.6
   },
   {
    "task": "punch_dual_holes",
@@ -469,8 +469,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 181.8
+   "policy_s": 0.8,
+   "wall_s": 82.8
   },
   {
    "task": "punch_dual_holes",
@@ -481,8 +481,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 158.2
+   "policy_s": 0.8,
+   "wall_s": 75.7
   },
   {
    "task": "punch_dual_holes",
@@ -493,8 +493,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 178.8
+   "policy_s": 0.8,
+   "wall_s": 75.7
   },
   {
    "task": "punch_dual_holes",
@@ -505,8 +505,8 @@
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 176.2
+   "policy_s": 0.8,
+   "wall_s": 74.6
   }
  ]
 }

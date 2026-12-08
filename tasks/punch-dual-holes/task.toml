@@ -5,7 +5,7 @@ artifacts = ["/workspace/controller"]
 
 [task]
 name = "robodyna/punch-dual-holes"
-version = "1.0.0"
+version = "1.1.0"
 description = "Write an RGB-D code-as-policy controller that punches every card on two moving conveyor belts with a dual-arm robot (RoboDyna punch_dual_holes, 4 operating modes, 40 hidden episodes)."
 authors = []
 keywords = ["robotics", "manipulation", "code-as-policy", "rgb-d", "simulation", "gpu", "robodyna"]
@@ -25,8 +25,15 @@ collect = []
 [verifier.env]
 
 [agent]
-# An rd_eval.py episode takes 1-4 min of wall time, so development needs a few hours of runs.
+# An rd-eval episode takes 1-4 min of wall time, so development needs a few hours of runs.
 timeout_sec = 10800.0
+# The agent works as an unprivileged user, to whom the station is a black box (see
+# environment/Dockerfile): the simulator's code and state are root-only.
+user = "agent"
+# While the agent works it can reach only its model's API (Harbor adds the agent's inference host
+# to this list). The simulator is open source; with the internet the agent could fetch its code.
+network_mode = "allowlist"
+allowed_hosts = []
 
 [environment]
 network_mode = "public"

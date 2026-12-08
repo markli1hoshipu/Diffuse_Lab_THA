@@ -94,11 +94,26 @@ RUN mkdir -p /etc/vulkan/icd.d \
 # ---- end of base ----
 
 # ---- task image: agent workspace ----
-# Evaluation harness (the same code the verifier runs) and the controller skeleton.
+# The agent works as the unprivileged user `agent` (task.toml [agent] user) and sees the station
+# as a black box, the way an engineer sees a real cell: the simulator, its Python and the harness
+# are root-only. `rd-eval` runs episodes as root through sudo, reads and writes files as the
+# calling user, and shows only what a controller sees and each episode's outcome. Controllers run
+# as the user `policy`, as in the verifier.
+RUN apt-get update && apt-get install -y --no-install-recommends sudo \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --shell /bin/bash agent
 COPY harness/ /opt/harness/
 COPY controller/ /workspace/controller/
-# rd_eval.py runs controllers as the unprivileged `policy` user, as the verifier does; the
-# simulator tree is not readable by that user.
-RUN chmod 755 /opt/harness && chmod 644 /opt/harness/*.py && chmod 700 /opt/robodyna
-ENV POLICY_USER=policy
+RUN env | grep -v -E '^(HOME|HOSTNAME|PWD|OLDPWD|SHLVL|TERM|_)=' > /etc/rd-eval.env \
+ && chmod 600 /etc/rd-eval.env \
+ && install -m 755 /opt/harness/rd-eval /usr/local/bin/rd-eval \
+ && install -m 755 /opt/harness/rd-eval-root /usr/local/sbin/rd-eval-root \
+ && echo 'agent ALL=(root) NOPASSWD: /usr/local/sbin/rd-eval-root' > /etc/sudoers.d/rd-eval \
+ && chmod 440 /etc/sudoers.d/rd-eval \
+ && chmod 700 /opt/robodyna /opt/harness /opt/venv \
+ && chown -R agent:agent /workspace \
+ && ln -s /opt/policy-venv/bin/python /usr/local/bin/python \
+ && ln -s /opt/policy-venv/bin/python /usr/local/bin/python3
+# /opt/venv/bin leads PATH but is closed to `agent`, so for that user `python` is the controller's
+# interpreter above (numpy, scipy, OpenCV). Root still finds /opt/venv/bin/python first.
 WORKDIR /workspace

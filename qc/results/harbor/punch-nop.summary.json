@@ -2,9 +2,9 @@
  "task": "punch_dual_holes",
  "episodes": 40,
  "max_failures": 2,
- "episodes_run": 3,
+ "episodes_run": 4,
  "successes": 0,
- "failures": 3,
+ "failures": 4,
  "reward": 0,
  "stopped_early": true,
  "by_scenario": {
@@ -17,7 +17,7 @@
    "successes": 0
   },
   "opt2": {
-   "episodes": 1,
+   "episodes": 2,
    "successes": 0
   },
   "opt1+2": {
@@ -26,9 +26,9 @@
   }
  },
  "fail_reasons": {
-  "step_limit": 3
+  "step_limit": 4
  },
- "wall_s": 338.4,
+ "wall_s": 97.7,
  "results": [
   {
    "task": "punch_dual_holes",
@@ -39,8 +39,8 @@
    "step_limit": 636,
    "fail_reason": "step_limit",
    "policy_error": null,
-   "policy_s": 1.9,
-   "wall_s": 325.4
+   "policy_s": 1.0,
+   "wall_s": 86.8
   },
   {
    "task": "punch_dual_holes",
@@ -51,8 +51,20 @@
    "step_limit": 636,
    "fail_reason": "step_limit",
    "policy_error": null,
-   "policy_s": 2.0,
-   "wall_s": 324.6
+   "policy_s": 1.2,
+   "wall_s": 89.2
+  },
+  {
+   "task": "punch_dual_holes",
+   "scenario": "opt2",
+   "seed": 5030658,
+   "success": false,
+   "steps": 636,
+   "step_limit": 636,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 1.2,
+   "wall_s": 91.7
   },
   {
    "task": "punch_dual_holes",
@@ -63,8 +75,8 @@
    "step_limit": 636,
    "fail_reason": "step_limit",
    "policy_error": null,
-   "policy_s": 1.9,
-   "wall_s": 324.4
+   "policy_s": 1.2,
+   "wall_s": 91.4
   }
  ]
 }

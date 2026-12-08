@@ -1,6 +1,6 @@
 # Steak station: write the controller
 
-Our dual-arm cell (two UR5 arms with WSG grippers, simulated in the RoboDyna benchmark on SAPIEN)
+Our dual-arm cell (two UR5 arms with WSG grippers, in a physics simulation with ray-traced rendering)
 runs a small cooking station, and we need a controller for it. Your controller only gets the head
 camera's RGB-D image and the arms' own state, the same inputs a learned policy would get.
 
@@ -96,17 +96,28 @@ over an episode.
 
 ## Tools
 
+You work as an unprivileged user, and the station is a black box, as a real cell would be: the
+simulator's code and internal state are not available to you. `rd-eval` runs your controller on
+the station exactly the way the evaluation does, on the seeds you pick, and prints one line per
+episode with its outcome:
+
 ```
-python /opt/harness/rd_eval.py --task cook_meat --scenario opt2 --seeds 0-4 \
-    --policy /workspace/controller/policy.py [--frames-dir /tmp/frames] [--policy-log /tmp/policy.log]
+rd-eval --task cook_meat --scenario opt2 --seeds 0-4 --policy /workspace/controller/policy.py \
+    [--frames-dir DIR] [--obs-dir DIR] [--frame-every N] [--policy-log FILE] [--out FILE]
 ```
 
-`rd_eval.py` runs your controller exactly the way the evaluation does, on the seeds you pick, and
-prints one line per episode. An episode takes about 1 to 4 min of wall time, more when several
-run at once on the GPU. `--frames-dir`
-saves head-camera frames and `--policy-log` collects whatever your controller prints.
+- `--frames-dir` saves the head camera's RGB frames as PNG files, and `--obs-dir` saves the
+  controller's complete observations as `.npz` files (RGB, depth, camera calibration, `qpos`,
+  `endpose`), every N-th action (`--frame-every`, default 10).
+- `--policy-log` collects whatever your controller prints, and `--out` writes a JSON summary.
+- In each episode's line, `fail_reason` is `eval_fail` when the station ended the run as failed
+  (the failure conditions above), `step_limit` when the actions ran out, `policy_time_budget` when
+  `act` used too much time, and `error` when your controller raised an exception, returned an
+  invalid action or stopped answering (the message is in `policy_error`). `simulator error` in
+  `policy_error` means the simulator failed while executing an action; if that repeats at the same
+  seed and step, the action is the likely cause, otherwise run the seed again.
+- An episode takes about 1 to 4 min of wall time, more when several run at once on the GPU.
 
-The simulator is installed in `/opt/robodyna` (this station is `envs/cook_meat.py`). The machine
-has a GPU. You are free to read the simulator code and to script it directly with
-`/opt/venv/bin/python` for your own experiments. Your controller cannot use it during
-evaluation.
+Your controller's interpreter, `/opt/policy-venv/bin/python` (numpy, scipy, OpenCV; it is also
+`python` on your PATH), is available for your own analysis. While you work, the network reaches
+only the API of the model you run on.

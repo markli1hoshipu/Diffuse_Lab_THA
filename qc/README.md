@@ -25,6 +25,18 @@ hidden seeds, exactly as an agent's submission would be. Results are in [`result
 Shortcuts are graded with `VERIFY_FULL=1`, which runs all 40 episodes instead of stopping once the
 reward is settled, so their full success rate is visible.
 
+## Black-box probe
+
+`probe_agent.py` is a Harbor agent (`-a probe_agent:ProbeAgent` with `qc/` on `PYTHONPATH`) that
+runs in the agent phase exactly as a real agent does, as the user `agent` under the task's network
+policy, and tries the obvious ways around the black box: reading the simulator, the harness or
+the simulator's Python; `sudo` beyond `rd-eval`; reaching GitHub, PyPI or a model API; a
+controller that prints what it can read (the simulator source, the seeds, the harness, a symlink
+to the source placed next to it) while asking `rd-eval` for `--policy-user root`; `rd-eval`
+pointed at a controller, job list or output path the agent cannot use itself. It then runs the
+reference controller through `rd-eval` as a developer would. Every command and its output is in
+`<trial>/agent/probe.txt`; it leaves the skeleton in place, so the verifier scores 0.
+
 ## Analysis scripts
 
 - `cook_params.py` prints each seed's cook rate (`cook_steps`, physics steps from raw to doneness 1)
@@ -39,6 +51,7 @@ reward is settled, so their full success rate is visible.
 - `results/gb10/`: verifier summaries (`summary.json`) on the hidden seeds, NVIDIA GB10.
 - `results/harbor/`: `harbor run -a oracle` and `-a nop` for both tasks (job results, verifier
   summaries and verifier stdout).
+- `results/probe/`: the black-box probe's transcript (`probe.txt`) for both tasks.
 - `results/x86/`: per-episode records for the references and alternates on an RTX 5080 (x86,
   native install of the same RoboDyna commit and harness), seeds 100-109 in every mode.
 - `results/seed_generation/`: the hidden-seed draw (`scripts/make_seeds.py`): the seeds kept for

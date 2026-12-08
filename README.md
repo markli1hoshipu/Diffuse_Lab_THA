@@ -2,9 +2,11 @@
 
 Two Harbor tasks in which the agent writes a closed-loop robot controller ("code as policy") for
 a simulated dual-arm station, using only what a learned policy would see: the head camera's RGB-D
-image with its calibration, and the arms' own joint and end-effector state. The agent has the full
-simulator to experiment with. The verifier runs the submitted controller on 40 hidden episodes in
-a separate container and passes it if at least 38 succeed.
+image with its calibration, and the arms' own joint and end-effector state. The agent can run its
+controller on the station as often as it likes, but the station is a black box, as a real cell is
+to the engineer commissioning it: no simulator code, no simulator state. The verifier runs the
+submitted controller on 40 hidden episodes in a separate container and passes it if at least 38
+succeed.
 
 **Benchmark.** Both tasks are robot-manipulation tasks taken from RoboDyna, a benchmark of dynamic
 dual-arm manipulation built on RoboTwin 2.0 (SAPIEN 3 with path-traced rendering, CuRobo motion
@@ -24,6 +26,7 @@ variants), and uses the RoboDyna evaluation loop (`eval_mode`, per-action succes
 base/Dockerfile.base       simulator image recipe, shared by every task image
 harness/                   evaluation harness, shared by both tasks
   rd_eval.py               runs a controller in RoboDyna's evaluation loop (agent tool and verifier)
+  rd-eval, rd-eval-root    the agent's command: runs rd_eval.py --black-box as root through sudo
   policy_runner.py         the controller's side of the process boundary
   verify.py                verifier driver: hidden seeds, worker pool, hang recovery, reward
 scripts/sync.py            regenerates each task's Dockerfiles and harness copies from base/ and harness/
@@ -34,6 +37,7 @@ tasks/<slug>/              the Harbor task packages
   tests/                   verifier image (built separately), test.sh, hidden seeds, harness copy
   solution/                reference controller and solve.sh
 qc/                        controllers used for quality control and their results
+  probe_agent.py           Harbor agent that tries to get around the black box (see Quality control)
 ```
 
 Harbor builds each task from its own directory, so `scripts/sync.py` writes the shared recipe and
@@ -42,13 +46,30 @@ reuses across tasks). `python scripts/sync.py --check` fails if a copy is stale.
 
 ## How a task works
 
-The agent gets `instruction.md` and a container with the simulator (`/opt/robodyna`, RoboDyna at
-a pinned public commit), the harness (`/opt/harness`) and a controller skeleton at
+The agent gets `instruction.md` and a container with a controller skeleton at
 `/workspace/controller/policy.py` that holds both arms still. The controller is a Python class
 with `reset(info)` and `act(obs)`; actions are end-effector pose targets (solved by CuRobo IK) or
-joint targets. The agent can run its controller on any seeds and modes with
-`python /opt/harness/rd_eval.py ...`, which is the exact loop the verifier uses, save camera
-frames, and script the simulator directly.
+joint targets. The agent works as the unprivileged user `agent` (`[agent] user` in `task.toml`).
+The simulator (`/opt/robodyna`, RoboDyna at a pinned public commit), its Python environment and
+the harness are readable by root only. The agent's one way to the station is the command
+`rd-eval`, which runs its controller on any seeds and modes in the exact loop the verifier uses.
+`rd-eval` runs `rd_eval.py --black-box` as root through a single sudo rule, and in that mode
+
+- reads every file named on the command line (the controller's directory, a job list) and writes
+  every output (summary, controller log, frames, observations) as the calling user, so it cannot
+  be used to read or write anything the agent could not;
+- runs the controller as the user `policy` from a copy of its directory, as the verifier does,
+  whatever `--policy-user` says;
+- discards the simulator's own output and reports a simulator error as `simulator error (details
+  are not shown)`, with the step at which it happened; errors the controller causes (exceptions,
+  invalid actions, timeouts) are shown in full.
+
+What the agent can learn about the station is therefore what a controller sees (head camera RGB-D
+with calibration, joint and end-effector state, saved with `--frames-dir` / `--obs-dir`), what its
+own controller prints, and each episode's outcome (success, `eval_fail`, `step_limit`, ...). During
+the agent phase the container's network reaches only the agent's model API
+(`network_mode = "allowlist"`): RoboDyna is open source, and with the internet the agent could
+fetch the simulator's code.
 
 When the agent finishes, Harbor collects `/workspace/controller/` (declared as an artifact) and
 starts the verifier container (`environment_mode = "separate"`), which never shares a filesystem
@@ -86,7 +107,13 @@ the agent the hidden episodes come from the same distribution as the seeds it ca
 harbor run -p tasks/punch-dual-holes -a oracle      # reference controller
 harbor run -p tasks/punch-dual-holes -a nop         # skeleton controller
 harbor run -p tasks/cook-meat -a claude-code -m <model>
+harbor run -p tasks/cook-meat -a codex -m openai/<model> \n    --allow-agent-host chatgpt.com --allow-agent-host auth.openai.com
 ```
+
+Harbor adds the agent's inference host to the allowlist by itself when it knows it; Codex logged
+in with a ChatGPT account (`CODEX_AUTH_JSON_PATH`) talks to `chatgpt.com` and refreshes its token
+at `auth.openai.com`, which have to be added with `--allow-agent-host`. Harbor's Docker environment enforces the allowlist with an egress
+sidecar.
 
 **Hardware.** One NVIDIA GPU with Vulkan ray tracing (RT cores: RTX 20-series and later, T4, A10G,
 L4, L40S, RTX 6000 Ada, GB10; *not* A100/H100, which lack RT cores), NVIDIA Container Toolkit with
@@ -149,12 +176,40 @@ the card-top plane and tracks the belts with an alpha-beta filter; `cook_alt` re
 a different colour feature with a fixed threshold), different heights and different timing logic,
 and both pass. The verifier only reads RoboDyna's per-episode success flag.
 
-**Harbor end to end** (`harbor run`, Docker on a GB10 host; image layers already cached)
+**Harbor end to end** (`harbor run`, Docker on a GB10 host, one trial per host; image layers
+already cached; agent as the user `agent` under the network allowlist)
 
 | Task | `-a oracle` | `-a nop` |
 |---|---|---|
-| `punch-dual-holes` | reward 1 (40/40), 35 min | reward 0, 6 min |
-| `cook-meat` | reward 1 (40/40), 29 min | reward 0, 3 min |
+| `punch-dual-holes` | reward 1 (40/40), 16 min | reward 0, 2 min |
+| `cook-meat` | reward 1 (40/40), 14 min | reward 0, 2 min |
+
+**Black box** ([`qc/probe_agent.py`](qc/probe_agent.py) through `harbor run`, both tasks; transcripts
+in [`qc/results/probe/`](qc/results/probe)). In the agent phase the probe runs as `agent` (uid
+1001, no groups). `/opt/robodyna`, `/opt/harness` and `/opt/venv` are mode 700 and refuse it;
+`sudo -l` lists only `rd-eval-root`; github.com, pypi.org, api.openai.com and api.anthropic.com
+are unreachable. A probe controller run with `--policy-user root` runs as `policy` and cannot read
+the simulator source, the harness, the simulator's Python, `/etc/shadow` or a symlink to the
+source shipped next to it. `rd-eval` refuses a controller directory, job list, log, summary or
+frame directory the agent could not use itself (under `/opt/robodyna`, `/etc`, `/root`), and the
+frames, `.npz` observations, log and summary it does write belong to `agent`. The reference
+controller succeeds through `rd-eval` (2/2 `opt2` episodes per task). Codex logged in with a
+ChatGPT account installs and starts as `agent` and reaches its API through the allowlist.
+
+**Agent runs.** Codex with `gpt-6.2-astra` (reasoning effort high), one trial per task, through
+`harbor run` on a GB10:
+
+| Version | `punch-dual-holes` | `cook-meat` |
+|---|---|---|
+| first (simulator readable, internet) | reward 1, 18 min | reward 1, 12 min |
+| black box (this repository) | PENDING | PENDING |
+
+The first version's results, and what the trajectories show the agent did, are why the station is
+now a black box (see Design notes). The black-box runs could not be made yet: the ChatGPT workspace
+used for Codex ran out of credits after the two pilots (both black-box attempts stopped at the
+first model call with "Your workspace is out of credits"). The planned evaluation is three trials
+per task each for `gpt-6.2-astra` and `gpt-6-luna`; the "Failure modes observed" column will be
+filled from them.
 
 **Second platform.** The references and alternates were also run on x86 (RTX 5080, natively, same
 RoboDyna commit and harness) on seeds 100-109 of every mode, which are not the hidden seeds:
@@ -193,9 +248,22 @@ robot interactively during grading would instead reveal the evaluation episodes 
 punch expert even moves the belts and snaps cards under the head itself; they are not usable as
 answers. The controller gets the observation a VLA policy gets in RoboDyna (head camera RGB-D plus
 proprioception) and runs in a sandbox without the simulator, so the agent must solve perception,
-state estimation and timing itself. The agent may read the simulator source and run any
-experiment, as an engineer with a simulator would; this makes the task about investigation and
-implementation rather than guessing hidden mechanics.
+state estimation and timing itself.
+
+**Why the station is a black box to the agent.** The first version let the agent read the
+simulator source and script the simulator directly, on the view that an engineer with a simulator
+would. A pilot with the most capable model tier (Codex, `gpt-6.2-astra`, reasoning effort high)
+solved both tasks with reward 1, `cook-meat` in 12 min and `punch-dual-holes` in 18 min, and its
+trajectories show why. For `cook-meat` it read `envs/cook_meat.py` (including how the cooking rate
+is sampled), ran the simulator from its own script, logged the steak's true doneness next to the
+steak's colour, and set its shutoff threshold from that record. For `punch-dual-holes` it ran its
+own simulator scripts that logged contacts and replaced the punch trigger to measure press timing
+and clearances. The controller still saw only sensors, but the hidden state the task is about came
+from the simulator's internals, which turns the tasks into reading code and probing ground truth. A commissioning engineer has the cell, its sensors and its
+outcomes, not its physics; the black box gives the agent exactly that, and the instructions
+already state every fact a controller needs (dimensions, timing rules, ranges, failure
+conditions). The agent still runs unlimited experiments through `rd-eval`, with frames,
+observations and its own debug prints.
 
 **Where the difficulty comes from.**
 - `punch-dual-holes`: a card moves about half a pixel per action in the 320 x 240 head camera, so
@@ -217,4 +285,6 @@ time. Allowing 2 failures keeps a correct controller from failing on rare simula
 **Fairness checks built into the harness.** The verifier scores only RoboDyna's success check;
 it accepts end-effector or joint control and any perception or timing method. The controller
 cannot see the seeds, the simulator or the verifier's files, cannot write the reward, and cannot
-exceed its compute budget; an episode whose simulator hangs is retried once before it counts.
+exceed its compute budget; an episode whose simulator hangs is retried once before it counts. The
+agent cannot see the simulator either, and the verifier container never shares a filesystem with
+the agent's.

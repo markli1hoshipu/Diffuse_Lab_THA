@@ -26,7 +26,7 @@
   }
  },
  "fail_reasons": {},
- "wall_s": 1717.8,
+ "wall_s": 778.9,
  "results": [
   {
    "task": "cook_meat",
@@ -38,7 +38,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 178.3
+   "wall_s": 84.1
   },
   {
    "task": "cook_meat",
@@ -50,7 +50,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.6,
-   "wall_s": 162.5
+   "wall_s": 69.9
   },
   {
    "task": "cook_meat",
@@ -62,7 +62,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.6,
-   "wall_s": 152.4
+   "wall_s": 76.5
   },
   {
    "task": "cook_meat",
@@ -73,8 +73,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.8,
-   "wall_s": 177.0
+   "policy_s": 0.7,
+   "wall_s": 87.5
   },
   {
    "task": "cook_meat",
@@ -85,8 +85,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.6,
-   "wall_s": 152.1
+   "policy_s": 0.5,
+   "wall_s": 68.9
   },
   {
    "task": "cook_meat",
@@ -98,7 +98,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 178.4
+   "wall_s": 84.5
   },
   {
    "task": "cook_meat",
@@ -109,8 +109,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.6,
-   "wall_s": 162.5
+   "policy_s": 0.5,
+   "wall_s": 68.4
   },
   {
    "task": "cook_meat",
@@ -122,7 +122,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.6,
-   "wall_s": 148.9
+   "wall_s": 70.4
   },
   {
    "task": "cook_meat",
@@ -134,7 +134,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.8,
-   "wall_s": 159.7
+   "wall_s": 82.6
   },
   {
    "task": "cook_meat",
@@ -145,8 +145,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 187.8
+   "policy_s": 0.7,
+   "wall_s": 76.7
   },
   {
    "task": "cook_meat",
@@ -158,7 +158,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 185.4
+   "wall_s": 81.5
   },
   {
    "task": "cook_meat",
@@ -169,8 +169,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.7,
-   "wall_s": 175.3
+   "policy_s": 0.6,
+   "wall_s": 83.5
   },
   {
    "task": "cook_meat",
@@ -182,7 +182,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.7,
-   "wall_s": 172.3
+   "wall_s": 64.3
   },
   {
    "task": "cook_meat",
@@ -193,8 +193,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.7,
-   "wall_s": 161.3
+   "policy_s": 0.6,
+   "wall_s": 75.6
   },
   {
    "task": "cook_meat",
@@ -206,7 +206,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.6,
-   "wall_s": 174.6
+   "wall_s": 77.1
   },
   {
    "task": "cook_meat",
@@ -218,7 +218,7 @@
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.8,
-   "wall_s": 191.3
+   "wall_s": 84.6
   },
   {
    "task": "cook_meat",
@@ -229,8 +229,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.6,
-   "wall_s": 154.5
+   "policy_s": 0.5,
+   "wall_s": 73.1
   },
   {
    "task": "cook_meat",
@@ -241,8 +241,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.6,
-   "wall_s": 169.8
+   "policy_s": 0.7,
+   "wall_s": 61.6
   },
   {
    "task": "cook_meat",
@@ -253,8 +253,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.7,
-   "wall_s": 147.2
+   "policy_s": 0.6,
+   "wall_s": 67.0
   },
   {
    "task": "cook_meat",
@@ -265,8 +265,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.6,
-   "wall_s": 178.8
+   "policy_s": 0.7,
+   "wall_s": 67.7
   },
   {
    "task": "cook_meat",
@@ -277,8 +277,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 175.7
+   "policy_s": 1.0,
+   "wall_s": 85.8
   },
   {
    "task": "cook_meat",
@@ -289,8 +289,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 154.2
+   "policy_s": 0.7,
+   "wall_s": 71.4
   },
   {
    "task": "cook_meat",
@@ -301,8 +301,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.8,
-   "wall_s": 159.5
+   "policy_s": 0.6,
+   "wall_s": 76.2
   },
   {
    "task": "cook_meat",
@@ -313,8 +313,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 177.7
+   "policy_s": 0.9,
+   "wall_s": 76.8
   },
   {
    "task": "cook_meat",
@@ -325,8 +325,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 168.8
+   "policy_s": 1.1,
+   "wall_s": 83.4
   },
   {
    "task": "cook_meat",
@@ -337,8 +337,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 186.7
+   "policy_s": 1.0,
+   "wall_s": 86.7
   },
   {
    "task": "cook_meat",
@@ -349,8 +349,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 155.9
+   "policy_s": 0.8,
+   "wall_s": 72.4
   },
   {
    "task": "cook_meat",
@@ -361,8 +361,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.8,
-   "wall_s": 158.9
+   "policy_s": 0.9,
+   "wall_s": 77.0
   },
   {
    "task": "cook_meat",
@@ -373,8 +373,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 182.6
+   "policy_s": 1.0,
+   "wall_s": 73.2
   },
   {
    "task": "cook_meat",
@@ -385,8 +385,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 146.7
+   "policy_s": 0.8,
+   "wall_s": 56.6
   },
   {
    "task": "cook_meat",
@@ -397,8 +397,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 147.9
+   "policy_s": 0.7,
+   "wall_s": 70.8
   },
   {
    "task": "cook_meat",
@@ -409,8 +409,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 178.4
+   "policy_s": 1.0,
+   "wall_s": 79.0
   },
   {
    "task": "cook_meat",
@@ -421,8 +421,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 197.2
+   "policy_s": 1.1,
+   "wall_s": 85.6
   },
   {
    "task": "cook_meat",
@@ -433,8 +433,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 177.1
+   "policy_s": 1.0,
+   "wall_s": 83.2
   },
   {
    "task": "cook_meat",
@@ -445,8 +445,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.8,
-   "wall_s": 165.0
+   "policy_s": 0.7,
+   "wall_s": 56.0
   },
   {
    "task": "cook_meat",
@@ -457,8 +457,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.0,
-   "wall_s": 161.6
+   "policy_s": 0.8,
+   "wall_s": 78.3
   },
   {
    "task": "cook_meat",
@@ -469,8 +469,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 185.1
+   "policy_s": 0.9,
+   "wall_s": 82.2
   },
   {
    "task": "cook_meat",
@@ -481,8 +481,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 172.0
+   "policy_s": 0.8,
+   "wall_s": 74.7
   },
   {
    "task": "cook_meat",
@@ -493,8 +493,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.2,
-   "wall_s": 186.3
+   "policy_s": 1.0,
+   "wall_s": 80.4
   },
   {
    "task": "cook_meat",
@@ -505,8 +505,8 @@
    "step_limit": 386,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.9,
-   "wall_s": 167.1
+   "policy_s": 0.7,
+   "wall_s": 69.0
   }
  ]
 }

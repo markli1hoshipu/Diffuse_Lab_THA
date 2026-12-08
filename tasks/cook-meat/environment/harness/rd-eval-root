@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs as root through sudo (/etc/sudoers.d/rd-eval allows exactly this command). sudo has replaced
+# the caller's environment; restore the image's own (captured at build time in /etc/rd-eval.env),
+# keeping only sudo's record of who the caller is. rd_eval.py --black-box then reads and writes
+# files as that caller and shows them nothing of the simulator's state.
+uid="$SUDO_UID" gid="$SUDO_GID" user="$SUDO_USER"
+[ -n "$uid" ] || { echo "rd-eval: must be run through sudo" >&2; exit 2; }
+while IFS='=' read -r key value; do
+  case "$key" in [A-Za-z_]*) export "$key=$value" ;; esac
+done < /etc/rd-eval.env
+export HOME=/root SUDO_UID="$uid" SUDO_GID="$gid" SUDO_USER="$user"
+exec /opt/venv/bin/python -I -B /opt/harness/rd_eval.py --black-box "$@"
