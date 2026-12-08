@@ -1,0 +1,50 @@
+GPU 0: NVIDIA GB10 (UUID: GPU-6dc413b9-98b7-aed7-90d8-c6ee15c01131)
+[verify] worker 1: 10 episodes
+[verify] worker 2: 10 episodes
+[verify] worker 3: 10 episodes
+[verify] worker 4: 10 episodes
+[verify]    opt2 seed 4525135: ok steps=108 wall=158.9s
+[verify]    opt2 seed 1103501: ok steps=108 wall=159.5s
+[verify] default seed 1713183: ok steps=133 wall=178.3s
+[verify] default seed 8398619: ok steps=134 wall=178.4s
+[verify]  opt1+2 seed 9623814: ok steps=118 wall=172.0s
+[verify]  opt1+2 seed 3094511: ok steps=147 wall=197.2s
+[verify]    opt1 seed 2511329: ok steps=136 wall=185.4s
+[verify]    opt1 seed 5894258: ok steps=151 wall=191.3s
+[verify] default seed 9562889: ok steps=145 wall=159.7s
+[verify] default seed 6306661: ok steps=148 wall=177.0s
+[verify]    opt2 seed 1010871: ok steps=142 wall=175.7s
+[verify]    opt2 seed 3785548: ok steps=148 wall=186.7s
+[verify]    opt1 seed 7578705: ok steps=129 wall=147.2s
+[verify]  opt1+2 seed 1362789: ok steps=111 wall=147.9s
+[verify]    opt1 seed 4841336: ok steps=129 wall=161.3s
+[verify]  opt1+2 seed 7349619: ok steps=127 wall=161.6s
+[verify]    opt2 seed 5543136: ok steps=136 wall=182.6s
+[verify] default seed 2601292: ok steps=111 wall=162.5s
+[verify]    opt2 seed 2075935: ok steps=127 wall=177.7s
+[verify] default seed 8430674: ok steps=109 wall=162.5s
+[verify]  opt1+2 seed 9932179: ok steps=151 wall=186.3s
+[verify]    opt1 seed 2735915: ok steps=140 wall=175.3s
+[verify]    opt1 seed 6134507: ok steps=113 wall=154.5s
+[verify]  opt1+2 seed 4855918: ok steps=142 wall=177.1s
+[verify]    opt2 seed 1076210: ok steps=106 wall=154.2s
+[verify]    opt2 seed 3935016: ok steps=110 wall=155.9s
+[verify] default seed 9973250: ok steps=151 wall=187.8s
+[verify] default seed 6720490: ok steps=108 wall=152.1s
+[verify]  opt1+2 seed 2351700: ok steps=131 wall=178.4s
+[verify]    opt1 seed 8025770: ok steps=129 wall=178.8s
+[verify]    opt1 seed 5694222: ok steps=121 wall=174.6s
+[verify]  opt1+2 seed 8536584: ok steps=135 wall=185.1s
+[verify] default seed 4678256: ok steps=126 wall=152.4s
+[verify]    opt2 seed 8125165: ok steps=106 wall=146.7s
+[verify] default seed 9257423: ok steps=112 wall=148.9s
+[verify]    opt2 seed 3327828: ok steps=145 wall=168.8s
+[verify]    opt1 seed 3893198: ok steps=128 wall=172.3s
+[verify]  opt1+2 seed 9966585: ok steps=117 wall=167.1s
+[verify]    opt1 seed 6681215: ok steps=121 wall=169.8s
+[verify]  opt1+2 seed 5125480: ok steps=114 wall=165.0s
+[verify] default: 10/10
+[verify]    opt1: 10/10
+[verify]    opt2: 10/10
+[verify]  opt1+2: 10/10
+[verify] 40/40 episodes run succeeded (40 scheduled), failures 0 (allowed 2) -> reward 1

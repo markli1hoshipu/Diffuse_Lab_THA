@@ -1,0 +1,11 @@
+SEEDS {"task": "cook_meat", "scenario": "default", "seeds": [1713183, 2601292, 4678256, 6306661, 6720490, 8398619, 8430674, 9257423, 9562889, 9973250], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "cook_meat", "scenario": "opt1+2", "seeds": [1362789, 2351700, 3094511, 4855918, 5125480, 7349619, 8536584, 9623814, 9932179, 9966585], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "cook_meat", "scenario": "opt1", "seeds": [2511329, 2735915, 3893198, 4841336, 5694222, 5894258, 6134507, 6681215, 7578705, 8025770], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "cook_meat", "scenario": "opt2", "seeds": [1010871, 1076210, 1103501, 2075935, 3327828, 3785548, 3935016, 4525135, 5543136, 8125165], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "punch_dual_holes", "scenario": "default", "seeds": [1227796, 1380337, 2985634, 4089018, 4367948, 6330283, 6621062, 7795567, 9111233, 9447419], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "punch_dual_holes", "scenario": "opt1+2", "seeds": [1389179, 1486479, 1786054, 2340366, 3161262, 3247851, 4033501, 4835376, 7308730, 9909939], "tried": 11, "expert_failures": 1}
+SEEDS {"task": "punch_dual_holes", "scenario": "opt1", "seeds": [1161991, 3029493, 3523630, 3760408, 4459506, 8135310, 9463849, 9567357, 9601712, 9756499], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "punch_dual_holes", "scenario": "opt2", "seeds": [1766172, 2299935, 5030658, 6113581, 6181061, 6686007, 7033659, 7779086, 8483652, 9022546], "tried": 10, "expert_failures": 0}
+1
+
+[exited with code 0]

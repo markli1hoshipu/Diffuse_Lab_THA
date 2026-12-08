@@ -1,0 +1,45 @@
+schema_version = "1.4"
+# The controller directory is collected from the agent's container and re-created at the same
+# path in the verifier's container.
+artifacts = ["/workspace/controller"]
+
+[task]
+name = "robodyna/punch-dual-holes"
+version = "1.0.0"
+description = "Write an RGB-D code-as-policy controller that punches every card on two moving conveyor belts with a dual-arm robot (RoboDyna punch_dual_holes, 4 operating modes, 40 hidden episodes)."
+authors = []
+keywords = ["robotics", "manipulation", "code-as-policy", "rgb-d", "simulation", "gpu", "robodyna"]
+
+[metadata]
+benchmark = "RoboDyna (dynamic dual-arm manipulation, RoboTwin 2.0 based)"
+category = "robotics"
+difficulty = "hard"
+
+[verifier]
+# ~40 episodes over 4 simulator workers: ~20-30 min with the reference controller, longer for
+# slow controllers (each is capped at 0.5 s of compute per action).
+timeout_sec = 6000.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+# An rd_eval.py episode takes 1-4 min of wall time, so development needs a few hours of runs.
+timeout_sec = 10800.0
+
+[environment]
+network_mode = "public"
+# First build compiles CuRobo and downloads ~1.2 GiB of assets; later builds hit the layer cache.
+build_timeout_sec = 5400.0
+os = "linux"
+# One NVIDIA GPU with Vulkan ray tracing (RT cores): RoboDyna renders with SAPIEN's path tracer.
+# T4, A10G, L4, L40S, RTX 20-series and later, GB10 work; A100 and H100 do not.
+gpus = 1
+cpus = 8
+memory_mb = 32768
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

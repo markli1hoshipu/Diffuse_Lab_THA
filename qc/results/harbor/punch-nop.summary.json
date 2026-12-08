@@ -1,0 +1,70 @@
+{
+ "task": "punch_dual_holes",
+ "episodes": 40,
+ "max_failures": 2,
+ "episodes_run": 3,
+ "successes": 0,
+ "failures": 3,
+ "reward": 0,
+ "stopped_early": true,
+ "by_scenario": {
+  "default": {
+   "episodes": 2,
+   "successes": 0
+  },
+  "opt1": {
+   "episodes": 0,
+   "successes": 0
+  },
+  "opt2": {
+   "episodes": 1,
+   "successes": 0
+  },
+  "opt1+2": {
+   "episodes": 0,
+   "successes": 0
+  }
+ },
+ "fail_reasons": {
+  "step_limit": 3
+ },
+ "wall_s": 338.4,
+ "results": [
+  {
+   "task": "punch_dual_holes",
+   "scenario": "default",
+   "seed": 1227796,
+   "success": false,
+   "steps": 636,
+   "step_limit": 636,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 1.9,
+   "wall_s": 325.4
+  },
+  {
+   "task": "punch_dual_holes",
+   "scenario": "default",
+   "seed": 6330283,
+   "success": false,
+   "steps": 636,
+   "step_limit": 636,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 2.0,
+   "wall_s": 324.6
+  },
+  {
+   "task": "punch_dual_holes",
+   "scenario": "opt2",
+   "seed": 7779086,
+   "success": false,
+   "steps": 636,
+   "step_limit": 636,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 1.9,
+   "wall_s": 324.4
+  }
+ ]
+}

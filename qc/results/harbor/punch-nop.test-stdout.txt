@@ -1,0 +1,13 @@
+GPU 0: NVIDIA GB10 (UUID: GPU-6dc413b9-98b7-aed7-90d8-c6ee15c01131)
+[verify] worker 1: 10 episodes
+[verify] worker 2: 10 episodes
+[verify] worker 3: 10 episodes
+[verify] worker 4: 10 episodes
+[verify]    opt2 seed 7779086: FAIL (step_limit) steps=636 wall=324.4s
+[verify] default seed 1227796: FAIL (step_limit) steps=636 wall=325.4s
+[verify] default seed 6330283: FAIL (step_limit) steps=636 wall=324.6s
+[verify] default: 0/2
+[verify]    opt1: 0/0
+[verify]    opt2: 0/1
+[verify]  opt1+2: 0/0
+[verify] 0/3 episodes run succeeded (40 scheduled), failures 3 (allowed 2) - stopped early -> reward 0

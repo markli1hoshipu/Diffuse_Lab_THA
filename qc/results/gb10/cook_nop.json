@@ -1,0 +1,82 @@
+{
+ "task": "cook_meat",
+ "episodes": 40,
+ "max_failures": 2,
+ "episodes_run": 4,
+ "successes": 0,
+ "failures": 4,
+ "reward": 0,
+ "stopped_early": true,
+ "by_scenario": {
+  "default": {
+   "episodes": 2,
+   "successes": 0
+  },
+  "opt1": {
+   "episodes": 0,
+   "successes": 0
+  },
+  "opt2": {
+   "episodes": 2,
+   "successes": 0
+  },
+  "opt1+2": {
+   "episodes": 0,
+   "successes": 0
+  }
+ },
+ "fail_reasons": {
+  "step_limit": 4
+ },
+ "wall_s": 75.9,
+ "results": [
+  {
+   "task": "cook_meat",
+   "scenario": "default",
+   "seed": 1713183,
+   "success": false,
+   "steps": 386,
+   "step_limit": 386,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.9,
+   "wall_s": 64.5
+  },
+  {
+   "task": "cook_meat",
+   "scenario": "default",
+   "seed": 8398619,
+   "success": false,
+   "steps": 386,
+   "step_limit": 386,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.8,
+   "wall_s": 65.3
+  },
+  {
+   "task": "cook_meat",
+   "scenario": "opt2",
+   "seed": 1103501,
+   "success": false,
+   "steps": 386,
+   "step_limit": 386,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.9,
+   "wall_s": 67.7
+  },
+  {
+   "task": "cook_meat",
+   "scenario": "opt2",
+   "seed": 4525135,
+   "success": false,
+   "steps": 386,
+   "step_limit": 386,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.9,
+   "wall_s": 68.3
+  }
+ ]
+}
