@@ -1,0 +1,2 @@
+# Shell scripts and Dockerfiles run inside Linux containers: keep LF line endings on every checkout.
+* text=auto eol=lf
