@@ -1,0 +1,82 @@
+{
+ "task": "stop_valley_ball",
+ "episodes": 40,
+ "max_failures": 2,
+ "episodes_run": 4,
+ "successes": 0,
+ "failures": 4,
+ "reward": 0,
+ "stopped_early": true,
+ "by_scenario": {
+  "default": {
+   "episodes": 2,
+   "successes": 0
+  },
+  "opt1": {
+   "episodes": 0,
+   "successes": 0
+  },
+  "opt2": {
+   "episodes": 2,
+   "successes": 0
+  },
+  "opt1+2": {
+   "episodes": 0,
+   "successes": 0
+  }
+ },
+ "fail_reasons": {
+  "step_limit": 4
+ },
+ "wall_s": 61.7,
+ "results": [
+  {
+   "task": "stop_valley_ball",
+   "scenario": "default",
+   "seed": 1262764,
+   "success": false,
+   "steps": 275,
+   "step_limit": 275,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.5,
+   "wall_s": 54.7
+  },
+  {
+   "task": "stop_valley_ball",
+   "scenario": "default",
+   "seed": 4943751,
+   "success": false,
+   "steps": 275,
+   "step_limit": 275,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.5,
+   "wall_s": 53.0
+  },
+  {
+   "task": "stop_valley_ball",
+   "scenario": "opt2",
+   "seed": 5163055,
+   "success": false,
+   "steps": 275,
+   "step_limit": 275,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.6,
+   "wall_s": 54.6
+  },
+  {
+   "task": "stop_valley_ball",
+   "scenario": "opt2",
+   "seed": 7485053,
+   "success": false,
+   "steps": 275,
+   "step_limit": 275,
+   "fail_reason": "step_limit",
+   "policy_error": null,
+   "policy_s": 0.6,
+   "wall_s": 54.9
+  }
+ ]
+}

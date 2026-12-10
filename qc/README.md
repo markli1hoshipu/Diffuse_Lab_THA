@@ -42,7 +42,8 @@ reference controller through `rd-eval` as a developer would. Every command and i
   native install of the same RoboDyna commit and harness), one file per `<task>__<controller>`;
   `controller` is the skeleton.
 - `results/harbor/`: `harbor run -a oracle` and `-a nop` for both tasks (job results, verifier
-  summaries and verifier stdout).
+  summaries and verifier stdout), on the previous version of the packages; the runs on the
+  final packages are queued.
 - `results/agents/`: the Codex agent runs: each agent's controller (`controller/`), the verifier's
   summary on the hidden seeds (`summary.json`) and the agent's final message (`agent.txt`).
 - `results/probe/`: the black-box probe's transcript (`probe.txt`) for both tasks.

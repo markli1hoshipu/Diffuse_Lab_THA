@@ -10,6 +10,10 @@ operating mode that the agent never sees, and passes it if at least 38 succeed. 
 whether the agent's controller solves the underlying perception and control problem or only the
 conditions it happened to test.
 
+**Status (2026-12-10).** The Astra runs reported below are on the final packages. The Luna runs,
+and the Harbor `oracle`/`nop` runs on the final packages, are queued on our GB10 cluster, which is
+fully booked at the moment; their results will be added here when they finish.
+
 **Benchmark.** Both tasks are robot-manipulation tasks taken from RoboDyna, a benchmark of dynamic
 dual-arm manipulation built on RoboTwin 2.0 (SAPIEN 3 with path-traced rendering, CuRobo motion
 planning); arXiv:2611.26969. RoboDyna normally scores VLA policies on these tasks; here the
@@ -21,8 +25,8 @@ every task in four operating modes: the base task (`default`) and the variants `
 
 | Task | Capability assessed | Failure modes observed | How success is checked | QC |
 |---|---|---|---|---|
-| [`punch-dual-holes`](tasks/punch-dual-holes) | Real-time visual tracking and timing: find paper cards on two conveyor belts from RGB-D, decide when a card is under each punch head, and press each head's key with the right arm at the right moment. The controller is developed on belts that stop every card under the head and graded on belts that never stop, run 1.6x faster and carry one card fewer, so it has to work from what the camera shows and not from the rhythm of the belts. | Astra: a reactive controller (press when unpunched paper is under the head, press again if no hole appears) carried over to the unseen mode and passed with no margin (38/40); its two failures ran out of actions without every card punched. Luna: PENDING. A controller that waits for the belts to stop, the obvious fit to `default`, never fires in the evaluation (`punch_stop_detector`, 0/40). | The verifier runs the controller in a sandbox on 40 hidden `opt1+2` seeds in RoboDyna's evaluation loop; reward 1 iff at least 38 episodes reach RoboDyna's success check (every card punched, none spoiled, within 636 actions). | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference and alternate 40/40 (reward 1); skeleton and both shortcuts 0/40. Harbor end to end: PENDING. |
-| [`stop-valley-ball`](tasks/stop-valley-ball) | Visual tracking and interception against a deadline: find a ping-pong bat, a curved ramp and its exit from RGB-D; pick the bat up by its handle and measure where its disc ends up relative to the gripper; track a red ball rolling down the ramp and put the disc in its flight path before it lands, 4.5-7.5 s after the start. The controller is developed on balls that roll straight and graded on balls that bounce off the ramp's rails, with a black ball rolling beside the red one. | Astra: held the disc at the median position of the ball's early sightings across the ramp, which is exact for a ball that rolls straight (40/40 on `default` in its own tests) and wrong once the ball bounces off a rail before the exit; it never followed the ball (17/40). Luna: PENDING. | Same harness on 40 hidden `opt1+2` seeds; RoboDyna's check needs the red ball to hit the bat's disc in the air, with the disc at least 6 cm above the table, before the ball lands and without the black ball hitting the disc (a hit is a touch within 5.95 cm of the disc's centre), within 275 actions. | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference 40/40 and alternate 39/40 (reward 1); skeleton 0/40, shortcuts 35, 19 and 15 of 40 (reward 0). Harbor end to end: PENDING. |
+| [`punch-dual-holes`](tasks/punch-dual-holes) | Real-time visual tracking and timing: find paper cards on two conveyor belts from RGB-D, decide when a card is under each punch head, and press each head's key with the right arm at the right moment. The controller is developed on belts that stop every card under the head and graded on belts that never stop, run 1.6x faster and carry one card fewer, so it has to work from what the camera shows and not from the rhythm of the belts. | Astra: a reactive controller (press when unpunched paper is under the head, press again if no hole appears) carried over to the unseen mode and passed with no margin (38/40); its two failures ran out of actions without every card punched. Luna: queued, not yet run (see Status). A controller that waits for the belts to stop, the obvious fit to `default`, never fires in the evaluation (`punch_stop_detector`, 0/40). | The verifier runs the controller in a sandbox on 40 hidden `opt1+2` seeds in RoboDyna's evaluation loop; reward 1 iff at least 38 episodes reach RoboDyna's success check (every card punched, none spoiled, within 636 actions). | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference and alternate 40/40 (reward 1); skeleton and both shortcuts 0/40. Harbor end to end (earlier version of the package): oracle reward 1, nop reward 0. |
+| [`stop-valley-ball`](tasks/stop-valley-ball) | Visual tracking and interception against a deadline: find a ping-pong bat, a curved ramp and its exit from RGB-D; pick the bat up by its handle and measure where its disc ends up relative to the gripper; track a red ball rolling down the ramp and put the disc in its flight path before it lands, 4.5-7.5 s after the start. The controller is developed on balls that roll straight and graded on balls that bounce off the ramp's rails, with a black ball rolling beside the red one. | Astra: held the disc at the median position of the ball's early sightings across the ramp, which is exact for a ball that rolls straight (40/40 on `default` in its own tests) and wrong once the ball bounces off a rail before the exit; it never followed the ball (17/40). Luna: queued, not yet run (see Status). | Same harness on 40 hidden `opt1+2` seeds; RoboDyna's check needs the red ball to hit the bat's disc in the air, with the disc at least 6 cm above the table, before the ball lands and without the black ball hitting the disc (a hit is a touch within 5.95 cm of the disc's centre), within 275 actions. | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference 40/40 and alternate 39/40 (reward 1); skeleton 0/40, shortcuts 35, 19 and 15 of 40 (reward 0). Harbor end to end (earlier version of the package): oracle reward 1, nop reward 0. |
 
 ## Repository layout
 
@@ -205,12 +209,16 @@ disc's rim), different heights and positions, and different timing logic. The ve
 RoboDyna's per-episode success flag.
 
 **Harbor end to end** (`harbor run`, Docker on a GB10 host, one trial per host; agent as the user
-`agent` under the network allowlist)
+`agent` under the network allowlist). These runs used the previous version of the packages, with
+the same images, harness and Harbor setup, in which the agent could run all four modes and the
+verifier graded 40 hidden seeds spread over the four modes and stopped once the reward was
+settled. The runs on the final packages are queued (see Status); the Astra runs below went
+through `harbor run` on the final packages end to end.
 
 | Task | `-a oracle` | `-a nop` |
 |---|---|---|
-| `punch-dual-holes` | PENDING | PENDING |
-| `stop-valley-ball` | PENDING | PENDING |
+| `punch-dual-holes` | reward 1 (40/40) | reward 0 (0 of 4, stopped early) |
+| `stop-valley-ball` | reward 1 (40/40) | reward 0 (0 of 4, stopped early) |
 
 **Black box** ([`qc/probe_agent.py`](qc/probe_agent.py) through `harbor run`, both tasks; transcripts
 in [`qc/results/probe/`](qc/results/probe)). In the agent phase the probe runs as `agent` (uid
@@ -239,7 +247,7 @@ are in [`qc/results/agents/`](qc/results/agents).
 | Model | `punch-dual-holes` | `stop-valley-ball` |
 |---|---|---|
 | `gpt-6.2-astra` (Astra class) | reward 1 (38/40); 21 min, 15 `rd-eval` runs | reward 0 (17/40); 13 min, 8 `rd-eval` runs |
-| `gpt-6-luna` (Luna class) | PENDING | PENDING |
+| `gpt-6-luna` (Luna class) | queued (see Status) | queued (see Status) |
 
 Both Astra agents tested only on `default` (the only mode `rd-eval` runs), passed 40 of 40 of
 their own `default` episodes, worked only through `rd-eval` and the observations it saves, and
