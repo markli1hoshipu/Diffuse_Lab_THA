@@ -6,7 +6,7 @@ head camera's RGB-D image and the arms' own state, the same inputs a learned pol
 
 ## The station
 
-- Two conveyor belts, one in front of each arm. Each belt carries a row of 4 paper cards toward
+- Two conveyor belts, one in front of each arm. Each belt carries a row of paper cards toward
   a fixed punch head (one head per belt). The cards travel along the belt toward the middle of
   the table and pass under the head.
 - Each punch head is fired by a push key on the table in front of its belt (green key for the
@@ -19,13 +19,11 @@ head camera's RGB-D image and the arms' own state, the same inputs a learned pol
     is spoiled and the run has failed.
   - If no card is near the head, nothing happens.
 - Card spacing is random in every run. The belts stand still for about 4 s at the start of a run,
-  then start moving. Each belt stops every card under its head for a while (between about 1.2 and
-  2.8 s, different every run), then moves on.
+  then start moving.
 
 The run succeeds as soon as every card on both belts has been punched. It fails if a card is
-spoiled or if 636 actions (about 38 s of simulated time) pass first. A card that leaves the head
-unpunched cannot be punched any more, so the run can no longer succeed; a card still unpunched
-when its stop ends counts as missed, even before it moves.
+spoiled or if 636 actions (about 38 s of simulated time) pass first. A card that is not punched
+while it is under its head counts as missed, and the run can no longer succeed.
 
 ## What to deliver
 
@@ -84,15 +82,15 @@ During evaluation the controller runs in its own process with no access to the s
 Python 3.12 with only `numpy`, `scipy` and `opencv-python-headless` (the interpreter is
 `/opt/policy-venv/bin/python`), as an unprivileged user, from a copy of
 `/workspace/controller/`.
-A single `act` call may take at most 5 s, and `act` may use at most 0.5 s per action on average
-over an episode.
+Creating `Policy()` and calling `reset` may take at most 60 s together, a single `act` call may
+take at most 5 s, and `act` may use at most 0.5 s per action on average over an episode.
 
 ## Tools
 
 You work as an unprivileged user, and the station is a black box, as a real cell would be: the
 simulator's code and internal state are not available to you. `rd-eval` runs your controller on
-the station exactly the way the evaluation does, on the seeds you pick, and prints one line per
-episode with its outcome:
+the station through the same harness and with the same limits as the evaluation, on seeds you
+pick (the evaluation's seeds are hidden), and prints one line per episode with its outcome:
 
 ```
 rd-eval --task punch_dual_holes --seeds 0-4 --policy /workspace/controller/policy.py \

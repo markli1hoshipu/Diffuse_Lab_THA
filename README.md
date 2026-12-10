@@ -57,10 +57,13 @@ reuses across tasks). `python scripts/sync.py --check` fails if a copy is stale.
 
 The agent gets `instruction.md` and a container with a controller skeleton at
 `/workspace/controller/policy.py` that holds both arms still. The instruction describes the
-station in its base mode: the objects, their dimensions and ranges, the timing rules, the success
-and failure conditions, the observation and action formats and the compute limits. It says the
-controller is run on 40 episodes with hidden seeds and passes with 38 successes, and does not
-mention the other modes. The controller is a Python class with `reset(info)` and `act(obs)`;
+station as it is in every mode: the objects, their dimensions and ranges, the timing rules, the
+success and failure conditions, the observation and action formats and the compute limits
+(including the 60 s allowed for creating the controller and calling `reset`). It says the
+controller is run on 40 episodes with hidden seeds and passes with 38 successes. It states nothing
+that holds in only one mode, so nothing in it is contradicted by the evaluation mode: it does not
+say whether the belts stop, how many cards a belt carries or whether the ball rolls straight, and
+it does not describe the evaluation mode. The controller is a Python class with `reset(info)` and `act(obs)`;
 actions are end-effector pose targets (solved by CuRobo IK) or joint targets. The agent has one
 hour (`[agent] timeout_sec`).
 
@@ -303,10 +306,13 @@ into the camera images of its valley controller. With the evaluation mode unseen
 measure whether the agent's controller tracks the actual objects or is fitted to the conditions
 it tested on. A controller commissioned on one operating condition of a cell and expected to keep
 working when throughput goes up or the parts vary is an ordinary engineering situation, and the
-reference and both alternates, all written as trackers, pass the unseen mode unchanged. The cost
-of this choice is that the agent is not told about the black ball, so in `stop-valley-ball` one
-requirement of RoboDyna's success check that never arises in `default` (the black ball must not
-hit the disc) is not in the instruction.
+reference and both alternates, all written as trackers, pass the unseen mode unchanged. Keeping the
+mode unseen must not make the instruction wrong about it, so the instruction leaves out everything
+that holds only in `default` (that the belts stop each card under the head, that each belt carries
+4 cards, that the ball rolls straight). The success conditions it states hold in both modes: in
+`stop-valley-ball` only the red ball may hit the disc, which covers RoboDyna's black-ball rule
+without saying that a black ball exists. The agent runs above used the previous wording, which
+described `default`'s belt stops and straight rolls.
 
 **Why `stop-valley-ball` replaced `cook-meat`.** Under the black box Astra still solved
 `cook-meat` (40/40) after 18 minutes: once the steak, skillet and key are found, one colour
@@ -357,8 +363,8 @@ the agent's.
   stopped card just outside the press window until its stop ended; `valley_alt` first calibrated
   the bat at a viewing pose where the arm hid the disc, and its ball tracker never re-acquired a
   ball it had lost behind the arm. These are failure modes an agent's controller can hit too, and
-  the `punch` instruction states explicitly that a card still unpunched when its stop ends is
-  lost.
+  the `punch` instruction states that a card not punched while it is under its head counts as
+  missed.
 - *Hidden seeds.* With RoboDyna's expert gate, `valley_no_dodge` passed an earlier set of
   `stop-valley-ball` hidden seeds (39/40), because the gate had removed the episodes that need a
   dodge; this task's seeds are now drawn without it (see Hidden seeds).

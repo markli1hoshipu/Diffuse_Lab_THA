@@ -10,10 +10,9 @@ camera's RGB-D image and the arms' own state, the same inputs a learned policy w
   up again to a lower lip, the exit end. Side rails keep a ball on the ramp. The exit end is on the
   right side of the table in some runs and on the left in others.
 - At the start of every run a red ball (3.6 cm across) is dropped onto the high end. It rolls
-  straight along the ramp, at a random distance from the rails, down through the valley and up to
-  the exit end, and leaves the ramp there, flying toward the table. It leaves the exit end about
-  4.5 to 7.5 s after the start of the run (75 to 125 actions), depending on the ramp and the ball's
-  speed, which differ in every run.
+  down through the valley and up to the exit end, and leaves the ramp there, flying toward the
+  table. It leaves the exit end about 4.5 to 7.5 s after the start of the run (75 to 125 actions),
+  depending on the ramp and the ball's speed, which differ in every run.
 - A red line on the table marks the space just past the exit end.
 - A ping-pong bat (a red disc 11 cm across on a wooden handle) stands in a holder on the table in
   front of the arm on the exit side, its disc facing the ramp.
@@ -24,10 +23,11 @@ camera's RGB-D image and the arms' own state, the same inputs a learned policy w
 The run succeeds as soon as the red ball hits the bat's red disc in the air, with the disc's centre
 at least 6 cm above the table. A ball hits the disc when it touches the bat with its own centre at
 most 5.95 cm from the disc's centre, measured across the disc's face (the disc's radius plus a
-quarter of the ball's); a touch further out, on the rim or the handle, does not count. The run has
-failed if the red ball lands on the table before it hits the disc or if the robot touches the red
-ball while it is not holding the bat. A run that has failed keeps running until 275 actions (about
-16.5 s of simulated time) have passed; a run that has not succeeded by then has failed.
+quarter of the ball's); a touch further out, on the rim or the handle, does not count. Only the
+red ball may hit the disc: the run has failed if anything else hits the disc (by the same measure),
+if the red ball lands on the table before it hits the disc, or if the robot touches the red ball
+while it is not holding the bat. A run that has failed keeps running until 275 actions (about 16.5 s
+of simulated time) have passed; a run that has not succeeded by then has failed.
 
 The ramp's size and shape, the ball's speed and the bat's position vary between runs.
 
@@ -88,15 +88,15 @@ During evaluation the controller runs in its own process with no access to the s
 Python 3.12 with only `numpy`, `scipy` and `opencv-python-headless` (the interpreter is
 `/opt/policy-venv/bin/python`), as an unprivileged user, from a copy of
 `/workspace/controller/`.
-A single `act` call may take at most 5 s, and `act` may use at most 0.5 s per action on average
-over an episode.
+Creating `Policy()` and calling `reset` may take at most 60 s together, a single `act` call may
+take at most 5 s, and `act` may use at most 0.5 s per action on average over an episode.
 
 ## Tools
 
 You work as an unprivileged user, and the station is a black box, as a real cell would be: the
 simulator's code and internal state are not available to you. `rd-eval` runs your controller on
-the station exactly the way the evaluation does, on the seeds you pick, and prints one line per
-episode with its outcome:
+the station through the same harness and with the same limits as the evaluation, on seeds you
+pick (the evaluation's seeds are hidden), and prints one line per episode with its outcome:
 
 ```
 rd-eval --task stop_valley_ball --seeds 0-4 --policy /workspace/controller/policy.py \
