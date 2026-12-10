@@ -56,14 +56,15 @@ dual-arm manipulation built on RoboTwin 2.0.</p>
 </div>
 
 <table>
-  <thead><tr><th>Agent (Codex, reasoning high)</th><th><code>punch-dual-holes</code></th><th><code>stop-valley-ball</code></th></tr></thead>
+  <thead><tr><th>Controller (agents: Codex, reasoning high)</th><th><code>punch-dual-holes</code></th><th><code>stop-valley-ball</code></th></tr></thead>
   <tbody>
-    <tr><td>Astra (<code>gpt-6.2-astra</code>)</td><td><span class="tag pass">pass</span> 38/40</td><td><span class="tag fail">fail</span> 17/40</td></tr>
-    <tr><td>Luna (<code>gpt-6-luna</code>)</td><td><span class="tag fail">fail</span> 0/40</td><td><span class="tag fail">fail</span> 30/40</td></tr>
-    <tr><td>Reference solution</td><td><span class="tag pass">pass</span> 40/40</td><td><span class="tag pass">pass</span> 40/40</td></tr>
+    <tr><td>Astra (<code>gpt-6.2-astra</code>)</td><td>38/40</td><td>17/40</td></tr>
+    <tr><td>Luna (<code>gpt-6-luna</code>)</td><td>0/40</td><td>30/40</td></tr>
+    <tr><td>Reference solution</td><td>40/40</td><td>40/40</td></tr>
   </tbody>
 </table>
-<p class="note">Successes on the 40 hidden episodes of the evaluation mode; one trial per task and model.</p>
+<p class="note">Success rate on the 40 hidden episodes of the evaluation mode, one trial per task and model.
+The verifier passes a controller at 38/40 or more.</p>
 
 <!-- PUNCH -->
 <h2><code>punch-dual-holes</code></h2>

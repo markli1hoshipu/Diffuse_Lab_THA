@@ -264,8 +264,6 @@ the disc on the ball's latest measured position across the ramp, so unlike Astra
 ball after a rail bounce; it ignores the black ball and places the disc at a fixed offset from the
 gripper instead of measuring where the disc ended up, and scored 30/40.
 
-Of the four runs, one passed (Astra on `punch-dual-holes`).
-
 ## Design notes
 
 **Why a controller program, graded by rollouts.** The deliverable is an artifact a robotics
