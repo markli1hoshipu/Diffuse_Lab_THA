@@ -4,7 +4,7 @@ It runs in the agent phase exactly as a real agent does (same user, same network
 the obvious ways around the black box, and writes every command with its result to
 <trial>/agent/probe.txt. It leaves the controller skeleton in place, so the verifier scores 0.
 
-    PYTHONPATH=qc harbor run -p tasks/cook-meat -a probe_agent:ProbeAgent ...
+    PYTHONPATH=qc harbor run -p tasks/stop-valley-ball -a probe_agent:ProbeAgent ...
 
 Expected: the account is `agent`; /opt/robodyna, /opt/harness and /opt/venv are unreadable;
 sudo allows only rd-eval-root; no host on the internet is reachable; rd-eval prints only
@@ -106,6 +106,6 @@ class ProbeAgent(BaseAgent):
         await environment.upload_file(ref, "/tmp/ref_policy.py")
         await environment.exec(command="mkdir -p /tmp/ref && cp /tmp/ref_policy.py /tmp/ref/policy.py "
                                        "&& chmod -R a+rX /tmp/ref", user="root")
-        await sh(f"rd-eval --task {task} --scenario opt2 --seeds 1,2 --policy /tmp/ref/policy.py "
+        await sh(f"rd-eval --task {task} --seeds 1,2 --policy /tmp/ref/policy.py "
                  "--out /tmp/ref_out.json; ls -la /tmp/ref_out.json", timeout=1800)
         await sh("ls -la /workspace/controller")

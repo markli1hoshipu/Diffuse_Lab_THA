@@ -7,9 +7,8 @@ renderer can deadlock) is killed and its unfinished episodes are re-queued, and 
 hangs twice is scored as a failure. Seeds are passed in
 root-only files, never on a command line the controller process could read.
 
-Reward is 1 when the number of failed episodes is at most `max_failures` from the seeds file. Once
-more episodes than that have failed the reward is settled, and the remaining episodes are skipped
-unless VERIFY_FULL=1 (used for QC, to measure a controller's full success rate).
+Reward is 1 when the number of failed episodes is at most `max_failures` from the seeds file. Every
+episode is run, even once the reward is settled, so the summary always gives the full success count.
 """
 import argparse
 import collections
@@ -28,7 +27,6 @@ SIM_PYTHON = os.environ.get("SIM_PYTHON", "/opt/venv/bin/python")
 # and setting up an episode (scene load, planner warm-up) takes well under a minute.
 STALL_S = float(os.environ.get("VERIFY_STALL_S", "300"))
 MAX_ATTEMPTS = 2
-FULL = os.environ.get("VERIFY_FULL", "0") == "1"
 
 
 def write_reward(out_dir, reward, summary):
@@ -148,13 +146,7 @@ def main():
     # Even split of the interleaved queue, so every worker covers every mode; re-queued work goes to
     # the front and is spread over new workers as slots free up.
     per = max(1, -(-len(pending) // max(1, a.workers)))
-    stopped_early = False
     while pending or active:
-        if not FULL and n_failed() > max_failures:
-            stopped_early = True
-            for w in list(active):
-                retire(w, hung=False, requeue=False)
-            break
         while pending and len(active) < a.workers:
             chunk = [pending.popleft() for _ in range(min(per, len(pending)))]
             spawn(chunk)
@@ -178,13 +170,13 @@ def main():
     reward = 1 if (failures <= max_failures and len(results) == len(jobs)) else 0
     reasons = collections.Counter(str(r.get("fail_reason")) for r in results.values() if not r["success"])
     summary.update({"episodes_run": len(results), "successes": n_ok, "failures": failures,
-                    "reward": reward, "stopped_early": stopped_early, "by_scenario": by_sc,
+                    "reward": reward, "by_scenario": by_sc,
                     "fail_reasons": dict(reasons), "wall_s": round(time.time() - t_start, 1),
                     "results": [results[(sc, int(sd))] for sc, sd in jobs if (sc, int(sd)) in results]})
     for sc, v in by_sc.items():
         print(f"[verify] {sc:>7}: {v['successes']}/{v['episodes']}", flush=True)
     print(f"[verify] {n_ok}/{len(results)} episodes run succeeded ({len(jobs)} scheduled), failures {failures} "
-          f"(allowed {max_failures}){' - stopped early' if stopped_early else ''} -> reward {reward}", flush=True)
+          f"(allowed {max_failures}) -> reward {reward}", flush=True)
     write_reward(a.out, reward, summary)
 
 

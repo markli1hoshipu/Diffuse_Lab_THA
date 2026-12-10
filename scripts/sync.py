@@ -15,7 +15,7 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TASKS = {"punch-dual-holes": "punch_dual_holes", "cook-meat": "cook_meat"}
+TASKS = {"punch-dual-holes": "punch_dual_holes", "stop-valley-ball": "stop_valley_ball"}
 
 ENV_TAIL = """
 # ---- task image: agent workspace ----

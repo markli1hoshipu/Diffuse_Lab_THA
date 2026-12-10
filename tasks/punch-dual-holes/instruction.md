@@ -19,21 +19,13 @@ head camera's RGB-D image and the arms' own state, the same inputs a learned pol
     is spoiled and the run has failed.
   - If no card is near the head, nothing happens.
 - Card spacing is random in every run. The belts stand still for about 4 s at the start of a run,
-  then start moving.
+  then start moving. Each belt stops every card under its head for a while (between about 1.2 and
+  2.8 s, different every run), then moves on.
 
 The run succeeds as soon as every card on both belts has been punched. It fails if a card is
 spoiled or if 636 actions (about 38 s of simulated time) pass first. A card that leaves the head
-unpunched cannot be punched any more, so the run can no longer succeed; in the modes where the
-belts stop, a card still unpunched when its stop ends counts as missed, even before it moves.
-
-The station has four operating modes, and your controller has to handle all of them:
-
-| mode | belts | cards |
-|---|---|---|
-| `default` | stop each card under the head for a while (between about 1.2 and 2.8 s, different every run), then move on | 4 per belt |
-| `opt1` | same as default | one random card missing from one of the belts |
-| `opt2` | never stop, and run 1.6x faster | 4 per belt |
-| `opt1+2` | never stop, 1.6x faster | one card missing |
+unpunched cannot be punched any more, so the run can no longer succeed; a card still unpunched
+when its stop ends counts as missed, even before it moves.
 
 ## What to deliver
 
@@ -46,8 +38,8 @@ class Policy:
 ```
 
 A new `Policy()` is created for every episode, `reset` is called once, then `act` is called once
-per action until the episode ends. `info` contains `task`, `scenario` (one of the four modes
-above), `step_limit` and `policy_hz`. Other files you put in `/workspace/controller/` (helper
+per action until the episode ends. `info` contains `task`, `scenario`, `step_limit` and
+`policy_hz`. Other files you put in `/workspace/controller/` (helper
 modules, calibration data) are shipped with `policy.py`, and that directory is on `sys.path`.
 
 ### Observation (`obs`)
@@ -85,9 +77,8 @@ would exceed the joint speed limits. The world is paused while `act` runs.
 
 ## How it will be evaluated
 
-Your controller is run on 40 episodes with hidden seeds, 10 in each of the four modes. The
-episodes come from the same distribution as the seeds you can run yourself. It passes if at
-least 38 of the 40 episodes succeed.
+Your controller is run on 40 episodes with hidden seeds. It passes if at least 38 of the 40
+episodes succeed.
 
 During evaluation the controller runs in its own process with no access to the simulator:
 Python 3.12 with only `numpy`, `scipy` and `opencv-python-headless` (the interpreter is
@@ -104,7 +95,7 @@ the station exactly the way the evaluation does, on the seeds you pick, and prin
 episode with its outcome:
 
 ```
-rd-eval --task punch_dual_holes --scenario opt2 --seeds 0-4 --policy /workspace/controller/policy.py \
+rd-eval --task punch_dual_holes --seeds 0-4 --policy /workspace/controller/policy.py \
     [--frames-dir DIR] [--obs-dir DIR] [--frame-every N] [--policy-log FILE] [--out FILE]
 ```
 

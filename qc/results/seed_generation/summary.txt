@@ -1,11 +1,8 @@
-SEEDS {"task": "cook_meat", "scenario": "default", "seeds": [1713183, 2601292, 4678256, 6306661, 6720490, 8398619, 8430674, 9257423, 9562889, 9973250], "tried": 10, "expert_failures": 0}
-SEEDS {"task": "cook_meat", "scenario": "opt1+2", "seeds": [1362789, 2351700, 3094511, 4855918, 5125480, 7349619, 8536584, 9623814, 9932179, 9966585], "tried": 10, "expert_failures": 0}
-SEEDS {"task": "cook_meat", "scenario": "opt1", "seeds": [2511329, 2735915, 3893198, 4841336, 5694222, 5894258, 6134507, 6681215, 7578705, 8025770], "tried": 10, "expert_failures": 0}
-SEEDS {"task": "cook_meat", "scenario": "opt2", "seeds": [1010871, 1076210, 1103501, 2075935, 3327828, 3785548, 3935016, 4525135, 5543136, 8125165], "tried": 10, "expert_failures": 0}
-SEEDS {"task": "punch_dual_holes", "scenario": "default", "seeds": [1227796, 1380337, 2985634, 4089018, 4367948, 6330283, 6621062, 7795567, 9111233, 9447419], "tried": 10, "expert_failures": 0}
-SEEDS {"task": "punch_dual_holes", "scenario": "opt1+2", "seeds": [1389179, 1486479, 1786054, 2340366, 3161262, 3247851, 4033501, 4835376, 7308730, 9909939], "tried": 11, "expert_failures": 1}
-SEEDS {"task": "punch_dual_holes", "scenario": "opt1", "seeds": [1161991, 3029493, 3523630, 3760408, 4459506, 8135310, 9463849, 9567357, 9601712, 9756499], "tried": 10, "expert_failures": 0}
-SEEDS {"task": "punch_dual_holes", "scenario": "opt2", "seeds": [1766172, 2299935, 5030658, 6113581, 6181061, 6686007, 7033659, 7779086, 8483652, 9022546], "tried": 10, "expert_failures": 0}
-1
-
-[exited with code 0]
+SEEDS {"task": "punch_dual_holes", "scenario": "opt1+2", "gate": true, "part": "0/4", "seeds": [1672336, 1786054, 2709417, 3161262, 3525281, 6779184, 7082217, 8043448, 8503415, 9909939], "tried": 11, "expert_failures": 1}
+SEEDS {"task": "punch_dual_holes", "scenario": "opt1+2", "gate": true, "part": "1/4", "seeds": [1222010, 1486479, 1951670, 2916465, 3396388, 3979031, 4033501, 4382475, 5167488, 6051656], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "punch_dual_holes", "scenario": "opt1+2", "gate": true, "part": "2/4", "seeds": [1401095, 2340366, 2545726, 2980181, 3051390, 3363851, 5418103, 6665843, 7308730, 7397588], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "punch_dual_holes", "scenario": "opt1+2", "gate": true, "part": "3/4", "seeds": [1389179, 2070994, 3247851, 3715837, 3725159, 4456898, 4835376, 7221306, 7920499, 8595088], "tried": 11, "expert_failures": 1}
+SEEDS {"task": "stop_valley_ball", "scenario": "opt1+2", "gate": false, "part": "0/4", "seeds": [2450061, 3164788, 3905637, 5204055, 5839534, 6070945, 7335242, 8466373, 8881238, 9585280], "tried": 10, "expert_failures": 4}
+SEEDS {"task": "stop_valley_ball", "scenario": "opt1+2", "gate": false, "part": "1/4", "seeds": [1755526, 3225264, 4644251, 5145470, 5888401, 6414622, 6904749, 7085817, 9119423, 9287299], "tried": 10, "expert_failures": 0}
+SEEDS {"task": "stop_valley_ball", "scenario": "opt1+2", "gate": false, "part": "2/4", "seeds": [1083230, 3141652, 3683980, 3734547, 4204749, 5123635, 6317033, 8504001, 9356447, 9884193], "tried": 10, "expert_failures": 2}
+SEEDS {"task": "stop_valley_ball", "scenario": "opt1+2", "gate": false, "part": "3/4", "seeds": [1495382, 1839489, 2261688, 2847622, 3724937, 4207016, 6033070, 7465870, 7580646, 8650350], "tried": 10, "expert_failures": 0}

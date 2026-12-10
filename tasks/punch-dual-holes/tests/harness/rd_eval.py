@@ -19,6 +19,8 @@ station is then a black box to the caller: every file named on the command line 
 as the calling user, the controller always runs as the `policy` user, the simulator's own output is
 discarded, and simulator errors are reported without detail. The caller sees what a controller sees
 (frames, observations, its own prints) and each episode's outcome, nothing of the simulator's state.
+Only the base mode runs there (BOX_SCENARIOS), and the agent is told only about that mode: the
+evaluation runs opt1+2, unseen.
 """
 from __future__ import annotations
 
@@ -49,8 +51,9 @@ for p in (os.path.join(ROBODYNA, "script", "bench_script"), os.path.join(ROBODYN
 import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
-TASKS = ("punch_dual_holes", "cook_meat")
+TASKS = ("punch_dual_holes", "stop_valley_ball")
 SCENARIOS = ("default", "opt1", "opt2", "opt1+2")
+BOX_SCENARIOS = ("default",)   # what the agent's rd-eval runs; the evaluation runs opt1+2
 CAMERAS = ("head_camera",)
 ACTION_DIMS = {"ee": 16, "qpos": 14}
 POLICY_PYTHON = os.environ.get("POLICY_PYTHON", "/opt/policy-venv/bin/python")
@@ -579,7 +582,8 @@ def main():
     ap = argparse.ArgumentParser(prog="rd-eval" if box else None, description=BOX_DOC if box else __doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--task", required=True, choices=TASKS)
-    ap.add_argument("--scenario", default="default", choices=SCENARIOS)
+    ap.add_argument("--scenario", default="default", choices=BOX_SCENARIOS if box else SCENARIOS,
+                    help=argparse.SUPPRESS if box else None)
     ap.add_argument("--seeds", default="0-2", help="e.g. 0-4 or 3,7,11")
     ap.add_argument("--policy", required=True, help="path to your policy.py (its directory is copied)")
     ap.add_argument("--out", default=None, help="write a JSON summary here")
@@ -625,7 +629,7 @@ def main():
                 with open(a.jobs, encoding="utf-8") as f:
                     spec = json.load(f)
             jobs = [(str(sc), int(sd)) for sc, sd in spec]
-            bad = [sc for sc, _ in jobs if sc not in SCENARIOS]
+            bad = [sc for sc, _ in jobs if sc not in (BOX_SCENARIOS if BLACK_BOX else SCENARIOS)]
             if bad:
                 emit(f"rd-eval: unknown scenario {bad[0]!r}")
                 return 2
