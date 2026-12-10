@@ -1,14 +1,47 @@
-GPU 0: NVIDIA GB10 (UUID: GPU-5857f9f1-0f53-7883-052a-ade868eb71fa)
+GPU 0: NVIDIA GB10 (UUID: GPU-8fb95042-d7db-ff30-5fc0-b88ca753504f)
 [verify] worker 1: 10 episodes
 [verify] worker 2: 10 episodes
 [verify] worker 3: 10 episodes
 [verify] worker 4: 10 episodes
-[verify] default seed 4943751: FAIL (step_limit) steps=275 wall=53.0s
-[verify] default seed 1262764: FAIL (step_limit) steps=275 wall=54.7s
-[verify]    opt2 seed 5163055: FAIL (step_limit) steps=275 wall=54.6s
-[verify]    opt2 seed 7485053: FAIL (step_limit) steps=275 wall=54.9s
-[verify] default: 0/2
-[verify]    opt1: 0/0
-[verify]    opt2: 0/2
-[verify]  opt1+2: 0/0
-[verify] 0/4 episodes run succeeded (40 scheduled), failures 4 (allowed 2) - stopped early -> reward 0
+[verify]  opt1+2 seed 1083230: FAIL (step_limit) steps=275 wall=53.5s
+[verify]  opt1+2 seed 3683980: FAIL (step_limit) steps=275 wall=52.8s
+[verify]  opt1+2 seed 7580646: FAIL (step_limit) steps=275 wall=55.4s
+[verify]  opt1+2 seed 5839534: FAIL (step_limit) steps=275 wall=55.8s
+[verify]  opt1+2 seed 3724937: FAIL (step_limit) steps=275 wall=44.2s
+[verify]  opt1+2 seed 5888401: FAIL (step_limit) steps=275 wall=45.6s
+[verify]  opt1+2 seed 1495382: FAIL (step_limit) steps=275 wall=49.1s
+[verify]  opt1+2 seed 8466373: FAIL (step_limit) steps=275 wall=47.9s
+[verify]  opt1+2 seed 3734547: FAIL (step_limit) steps=275 wall=41.6s
+[verify]  opt1+2 seed 6033070: FAIL (step_limit) steps=275 wall=42.7s
+[verify]  opt1+2 seed 1755526: FAIL (step_limit) steps=275 wall=47.0s
+[verify]  opt1+2 seed 8504001: FAIL (step_limit) steps=275 wall=46.1s
+[verify]  opt1+2 seed 3905637: FAIL (step_limit) steps=275 wall=39.8s
+[verify]  opt1+2 seed 6070945: FAIL (step_limit) steps=275 wall=44.0s
+[verify]  opt1+2 seed 1839489: FAIL (step_limit) steps=275 wall=44.8s
+[verify]  opt1+2 seed 8650350: FAIL (step_limit) steps=275 wall=46.1s
+[verify]  opt1+2 seed 4204749: FAIL (step_limit) steps=275 wall=35.9s
+[verify]  opt1+2 seed 6317033: FAIL (step_limit) steps=275 wall=45.5s
+[verify]  opt1+2 seed 2261688: FAIL (step_limit) steps=275 wall=45.5s
+[verify]  opt1+2 seed 8881238: FAIL (step_limit) steps=275 wall=46.3s
+[verify]  opt1+2 seed 4207016: FAIL (step_limit) steps=275 wall=39.2s
+[verify]  opt1+2 seed 6414622: FAIL (step_limit) steps=275 wall=39.7s
+[verify]  opt1+2 seed 2450061: FAIL (step_limit) steps=275 wall=46.9s
+[verify]  opt1+2 seed 9119423: FAIL (step_limit) steps=275 wall=47.5s
+[verify]  opt1+2 seed 4644251: FAIL (step_limit) steps=275 wall=44.2s
+[verify]  opt1+2 seed 6904749: FAIL (step_limit) steps=275 wall=36.1s
+[verify]  opt1+2 seed 2847622: FAIL (step_limit) steps=275 wall=42.5s
+[verify]  opt1+2 seed 9287299: FAIL (step_limit) steps=275 wall=44.7s
+[verify]  opt1+2 seed 5123635: FAIL (step_limit) steps=275 wall=45.1s
+[verify]  opt1+2 seed 7085817: FAIL (step_limit) steps=275 wall=41.0s
+[verify]  opt1+2 seed 3141652: FAIL (step_limit) steps=275 wall=42.6s
+[verify]  opt1+2 seed 9356447: FAIL (step_limit) steps=275 wall=46.3s
+[verify]  opt1+2 seed 5145470: FAIL (step_limit) steps=275 wall=45.0s
+[verify]  opt1+2 seed 7335242: FAIL (step_limit) steps=275 wall=42.2s
+[verify]  opt1+2 seed 3164788: FAIL (step_limit) steps=275 wall=38.4s
+[verify]  opt1+2 seed 9585280: FAIL (step_limit) steps=275 wall=44.0s
+[verify]  opt1+2 seed 5204055: FAIL (step_limit) steps=275 wall=46.3s
+[verify]  opt1+2 seed 7465870: FAIL (step_limit) steps=275 wall=44.2s
+[verify]  opt1+2 seed 3225264: FAIL (step_limit) steps=275 wall=38.2s
+[verify]  opt1+2 seed 9884193: FAIL (step_limit) steps=275 wall=31.0s
+[verify]  opt1+2: 0/40
+[verify] 0/40 episodes run succeeded (40 scheduled), failures 40 (allowed 2) -> reward 0

@@ -37,13 +37,13 @@ reference controller through `rd-eval` as a developer would. Every command and i
 
 ## Results
 
-- `results/gb10/`: verifier summaries (`summary.json`) on the hidden seeds, NVIDIA GB10.
+- `results/gb10/`: the references' verifier summaries on the hidden seeds, NVIDIA GB10 (the skeleton's
+  are the Harbor `nop` runs in `results/harbor/`).
 - `results/x86/`: per-episode records of every QC controller on the hidden seeds, RTX 5080 (x86,
   native install of the same RoboDyna commit and harness), one file per `<task>__<controller>`;
   `controller` is the skeleton.
 - `results/harbor/`: `harbor run -a oracle` and `-a nop` for both tasks (job results, verifier
-  summaries and verifier stdout), on the previous version of the packages; the runs on the
-  final packages are queued.
+  summaries and verifier stdout).
 - `results/agents/`: the Codex agent runs: each agent's controller (`controller/`), the verifier's
   summary on the hidden seeds (`summary.json`) and the agent's final message (`agent.txt`).
 - `results/probe/`: the black-box probe's transcript (`probe.txt`) for both tasks.
