@@ -10,6 +10,10 @@ operating mode that the agent never sees, and passes it if at least 38 succeed. 
 whether the agent's controller solves the underlying perception and control problem or only the
 conditions it happened to test.
 
+**Videos** of both tasks, in the base mode and the evaluation mode, with the reference's and the
+agents' controllers: [project page](https://markli1hoshipu.github.io/Diffuse_Lab_THA/) (source and
+clips in [`docs/`](docs)).
+
 **Benchmark.** Both tasks are robot-manipulation tasks taken from RoboDyna, a benchmark of dynamic
 dual-arm manipulation built on RoboTwin 2.0 (SAPIEN 3 with path-traced rendering, CuRobo motion
 planning); arXiv:2611.26969. RoboDyna normally scores VLA policies on these tasks; here the
@@ -42,6 +46,7 @@ tasks/<slug>/              the Harbor task packages
   solution/                reference controller and solve.sh
 qc/                        QC controllers, their results, and the agent runs' controllers
   probe_agent.py           Harbor agent that tries to get around the black box (see Quality control)
+docs/                      project page with head-camera videos of a few episodes
 ```
 
 Harbor builds each task from its own directory, so `scripts/sync.py` writes the shared recipe and

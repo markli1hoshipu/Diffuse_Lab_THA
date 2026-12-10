@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboDyna controller tasks</title>
+<style>
+  :root {
+    --ink: #1d232b; --muted: #5b6573; --line: #e3e6ea; --bg: #fbfbfa; --card: #ffffff;
+    --pass: #1f7a4d; --pass-bg: #e5f4ec; --fail: #a8352b; --fail-bg: #fbe9e6; --accent: #2b5fab;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.45rem; margin: 56px 0 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 28px 0 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin: 0 0 12px; max-width: 760px; }
+  a { color: var(--accent); }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
+  .lede { font-size: 1.08rem; color: #2e3640; }
+  .links { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 8px; }
+  .links a { text-decoration: none; border: 1px solid var(--line); background: var(--card); padding: 7px 14px;
+             border-radius: 6px; font-weight: 600; font-size: 0.95rem; }
+  .links a:hover { border-color: var(--accent); }
+  table { border-collapse: collapse; margin: 16px 0 4px; background: var(--card); font-size: 0.95rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 14px; text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; }
+  .tag { display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+  .pass { color: var(--pass); background: var(--pass-bg); }
+  .fail { color: var(--fail); background: var(--fail-bg); }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  video { display: block; width: 100%; aspect-ratio: 4 / 3; background: #111; }
+  figcaption { padding: 10px 14px 12px; font-size: 0.92rem; color: #2e3640; }
+  figcaption strong { display: block; font-size: 0.98rem; margin-bottom: 2px; color: var(--ink); }
+  figcaption .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; color: var(--muted); font-size: 0.85rem; }
+  .note { color: var(--muted); font-size: 0.9rem; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>RoboDyna controller tasks</h1>
+<p class="lede">Two Harbor tasks in which a coding agent writes a closed-loop controller for a simulated
+dual-arm robot, using only the head camera's RGB-D image and the arms' own state. The agent develops
+the controller on the station's base mode through a black-box test station. The verifier then runs it on
+40 hidden episodes of a harder mode the agent never sees, and passes it if at least 38 succeed.</p>
+<p>Both tasks come from <a href="https://arxiv.org/abs/2611.26969">RoboDyna</a>, a benchmark of dynamic
+dual-arm manipulation built on RoboTwin 2.0.</p>
+<div class="links">
+  <a href="https://github.com/markli1hoshipu/Diffuse_Lab_THA">GitHub repository</a>
+  <a href="https://github.com/markli1hoshipu/Diffuse_Lab_THA#readme">README: design and QC</a>
+</div>
+
+<table>
+  <thead><tr><th>Agent (Codex, reasoning high)</th><th><code>punch-dual-holes</code></th><th><code>stop-valley-ball</code></th></tr></thead>
+  <tbody>
+    <tr><td>Astra (<code>gpt-6.2-astra</code>)</td><td><span class="tag pass">pass</span> 38/40</td><td><span class="tag fail">fail</span> 17/40</td></tr>
+    <tr><td>Luna (<code>gpt-6-luna</code>)</td><td><span class="tag fail">fail</span> 0/40</td><td><span class="tag fail">fail</span> 30/40</td></tr>
+    <tr><td>Reference solution</td><td><span class="tag pass">pass</span> 40/40</td><td><span class="tag pass">pass</span> 40/40</td></tr>
+  </tbody>
+</table>
+<p class="note">Successes on the 40 hidden episodes of the evaluation mode; one trial per task and model.</p>
+
+<!-- PUNCH -->
+<h2><code>punch-dual-holes</code></h2>
+<p>Paper cards ride on two conveyor belts. The robot has to see when a card is under each punch head and
+press that head's key at the right moment. In the base mode the belts stop every card under the head; in the
+evaluation the belts never stop, run 1.6 times faster and carry one card fewer.</p>
+
+<h3>Base mode: the only mode the agent can run</h3>
+<div class="grid">
+  <figure>
+    <video src="videos/punch_ref_default.mp4" poster="videos/punch_ref_default.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Reference controller · seed 5 <span class="tag pass">success · 191 actions</span></div>
+      <strong>Belts stop under the heads</strong>Each card waits under its head for 1.2 to 2.8 s, so timing is easy.</figcaption>
+  </figure>
+</div>
+
+<h3>Evaluation mode: unseen by the agent</h3>
+<div class="grid">
+  <figure>
+    <video src="videos/punch_ref_eval.mp4" poster="videos/punch_ref_eval.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Reference · 40/40 · hidden seed 1222010 <span class="tag pass">success · 145 actions</span></div>
+      <strong>Tracks the cards</strong>Estimates each card's position and speed from the camera and presses ahead of time.</figcaption>
+  </figure>
+  <figure>
+    <video src="videos/punch_astra_eval.mp4" poster="videos/punch_astra_eval.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Astra · 38/40 · same seed <span class="tag pass">success · 158 actions</span></div>
+      <strong>Reacts to what it sees</strong>Presses when unpunched paper is under the head and presses again if no hole appears, so it carries over to moving belts.</figcaption>
+  </figure>
+  <figure>
+    <video src="videos/punch_luna_eval.mp4" poster="videos/punch_luna_eval.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Luna · 0/40 · same seed <span class="tag fail">fail · step limit</span></div>
+      <strong>Waits for the belts to stop</strong>Presses when the depth image over a belt stops changing. That solved all 40 of its base-mode tests; here the belts never stop.</figcaption>
+  </figure>
+</div>
+
+<!-- VALLEY -->
+<h2><code>stop-valley-ball</code></h2>
+<p>A red ball rolls down a curved ramp. The robot has to grasp a ping-pong bat by its handle, lift it and put
+the bat's disc in the ball's path before the ball lands, 4.5 to 7.5 s after the start. In the base mode the
+ball rolls straight; in the evaluation it bounces off the ramp's rails, and a black ball rolls beside it that
+must not hit the disc.</p>
+
+<h3>Base mode: the only mode the agent can run</h3>
+<div class="grid">
+  <figure>
+    <video src="videos/valley_ref_default.mp4" poster="videos/valley_ref_default.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Reference controller · seed 5 <span class="tag pass">success · 89 actions</span></div>
+      <strong>The ball rolls straight</strong>Its first sightings on the ramp already give the point where it leaves.</figcaption>
+  </figure>
+</div>
+
+<h3>Evaluation mode: unseen by the agent</h3>
+<div class="grid">
+  <figure>
+    <video src="videos/valley_ref_eval.mp4" poster="videos/valley_ref_eval.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Reference · 40/40 · hidden seed 1839489 <span class="tag pass">success · 86 actions</span></div>
+      <strong>Follows the ball to the exit</strong>Tracks the red ball until it leaves the ramp and keeps the disc clear of the black ball.</figcaption>
+  </figure>
+  <figure>
+    <video src="videos/valley_astra_eval.mp4" poster="videos/valley_astra_eval.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Astra · 17/40 · same seed <span class="tag fail">fail · step limit</span></div>
+      <strong>Fixes the disc early</strong>Holds the disc where the ball's first 50 sightings put it, which is right for a straight roll and wrong after a rail bounce.</figcaption>
+  </figure>
+  <figure>
+    <video src="videos/valley_luna_eval.mp4" poster="videos/valley_luna_eval.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Luna · 30/40 · same seed <span class="tag pass">success · 82 actions</span></div>
+      <strong>Follows the ball</strong>Keeps the disc on the ball's latest position across the ramp, so it handles rail bounces.</figcaption>
+  </figure>
+  <figure>
+    <video src="videos/valley_luna_eval_fail.mp4" poster="videos/valley_luna_eval_fail.jpg" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><div class="meta">Luna · 30/40 · hidden seed 1083230 <span class="tag fail">fail · step limit</span></div>
+      <strong>One of its 10 failures</strong>No hit on this seed. The controller ignores the black ball and assumes a fixed gripper-to-disc offset instead of measuring it.</figcaption>
+  </figure>
+</div>
+
+<footer>
+  Videos show the head camera, the controller's only view (320 × 240, shown at 2×), one frame per action at
+  about real time. Episodes were recorded on x86 (RTX 5080) with the task's own harness; the tag on each video is
+  that episode's outcome. Controllers, per-episode results and the agents' final messages are in
+  <a href="https://github.com/markli1hoshipu/Diffuse_Lab_THA/tree/main/qc/results">qc/results</a>.
+</footer>
+
+</main>
+</body>
+</html>
