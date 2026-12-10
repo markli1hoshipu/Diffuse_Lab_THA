@@ -1,0 +1,3 @@
+Implemented the controller in [policy.py](/workspace/controller/policy.py). Each arm uses camera depth to detect unpunched paper under its head, presses its key using calibrated joint targets, and retries if the paper remains unmarked.
+
+`rd-eval` succeeded in **40 of 40 episodes** on seed 65 and seeds 100–138. Runs finished in 185–323 actions, within the 636-action limit. Policy execution averaged 1.83 ms per action.

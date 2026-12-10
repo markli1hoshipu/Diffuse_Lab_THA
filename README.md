@@ -240,9 +240,14 @@ reference's tracker lost lock; it now re-acquires by matching the known card pat
 
 ### Agent runs
 
-Codex (`harbor run -a codex`, reasoning effort high), one trial per task and model, on a GB10, with
-the packages in this repository. Controllers, verifier summaries and the agents' final messages
-are in [`qc/results/agents/`](qc/results/agents).
+Codex (`harbor run -a codex`, reasoning effort high), one trial per task and model, on a GB10.
+There are two sets of runs. The second set uses the packages in this repository; the first used
+the first instruction wording, which described the base mode's belt stops and straight rolls
+(see "Why the evaluation mode is unseen" below for why it changed). Controllers, verifier
+summaries and the agents' final messages are in [`qc/results/agents/`](qc/results/agents) (second
+set) and [`qc/results/agents_first_wording/`](qc/results/agents_first_wording) (first set).
+
+**Second set (this repository's instructions)**
 
 | Model | `punch-dual-holes` | `stop-valley-ball` |
 |---|---|---|
@@ -278,6 +283,26 @@ arms' speed limits. In the failed episodes recorded on x86 the disc was not in t
 path when the ball left the ramp: the ball left beside the disc (2450061), or before the bat had
 reached the exit (5204055, 6070945).
 
+**First set (first instruction wording, commit `c9e8642`)**
+
+| Model | `punch-dual-holes` | `stop-valley-ball` |
+|---|---|---|
+| `gpt-6.2-astra` (Astra class) | reward 1 (38/40); 21 min, 15 `rd-eval` runs | reward 0 (17/40); 13 min, 8 `rd-eval` runs |
+| `gpt-6-luna` (Luna class) | reward 0 (0/40); 37 min, 9 `rd-eval` runs | reward 0 (30/40); 51 min, 21 `rd-eval` runs |
+
+All four agents tested only on `default`, reported 40 of 40 on their own `default` episodes and
+stopped within the hour. Astra's punch controller is reactive: each arm looks for unpunched paper
+under its head in the depth image, presses its key, and presses again if no hole appears; nothing
+in it depends on the belts stopping, so it carried over to the unseen mode (38/40). Astra's valley
+controller holds the disc at the median position across the ramp of the ball's first 50 sightings
+upstream of the exit. On `default` that is where the ball leaves; with rail bounces it is not, and
+the disc never follows the ball (17/40). Luna's punch controller has no card detection: it holds
+both arms over their keys and presses a key when the depth image over its belt stops changing,
+which in `default` is when a card is under the head; in the evaluation the belts never stop
+(0/40). Luna's valley controller keeps the disc on the ball's latest measured position across the
+ramp, so it follows the ball after a rail bounce; it ignores the black ball and places the disc at
+a fixed offset from the gripper instead of measuring where the disc ended up (30/40).
+
 ## Design notes
 
 **Why a controller program, graded by rollouts.** The deliverable is an artifact a robotics
@@ -307,8 +332,8 @@ sensors and its outcomes, not its physics; the black box gives the agent exactly
 | all four modes | 10 seeds of each mode | 40/40 | 40/40 |
 | `default`, `opt1`, `opt2`; told what `opt1+2` combines | 40 `opt1+2` seeds | 36 of the first 39 (fail) | 39/40 |
 | `default` only; told in text what the other modes change | 40 `opt1+2` seeds | 40/40 | 20 of the first 23 (fail) |
-| `default` only; told about `default`, including its belt stops and straight rolls | 40 `opt1+2` seeds | 38/40 | 17/40 (fail) |
-| `default` only; told only what holds in every mode (this repository) | 40 `opt1+2` seeds | 40/40 | 35/40 (fail) |
+| `default` only; told about `default`, including its belt stops and straight rolls (first set of agent runs) | 40 `opt1+2` seeds | 38/40 | 17/40 (fail) |
+| `default` only; told only what holds in every mode (this repository; second set) | 40 `opt1+2` seeds | 40/40 | 35/40 (fail) |
 
 (The verifier of the earlier versions stopped once a third episode had failed.) When it could run
 the evaluation conditions, or was told what they are, Astra built for them: with only `default`
@@ -323,8 +348,8 @@ mode unseen must not make the instruction wrong about it, so the instruction lea
 that holds only in `default` (that the belts stop each card under the head, that each belt carries
 4 cards, that the ball rolls straight). The success conditions it states hold in both modes: in
 `stop-valley-ball` only the red ball may hit the disc, which covers RoboDyna's black-ball rule
-without saying that a black ball exists. The agent runs above use this wording; the controllers of
-the runs with the previous wording (third row) are in commit `c9e8642`.
+without saying that a black ball exists. The second set of agent runs above uses this wording;
+the first set (fourth row) used the previous one.
 
 **Why `stop-valley-ball` replaced `cook-meat`.** Under the black box Astra still solved
 `cook-meat` (40/40) after 18 minutes: once the steak, skillet and key are found, one colour

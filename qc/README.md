@@ -46,6 +46,8 @@ reference controller through `rd-eval` as a developer would. Every command and i
   summaries and verifier stdout).
 - `results/agents/`: the Codex agent runs: each agent's controller (`controller/`), the verifier's
   summary on the hidden seeds (`summary.json`) and the agent's final message (`agent.txt`).
+- `results/agents_first_wording/`: the same for the first set of agent runs, made with the first
+  instruction wording (it described the base mode's belt stops and straight rolls).
 - `results/probe/`: the black-box probe's transcript (`probe.txt`) for both tasks.
 - `results/seed_generation/`: the hidden-seed draw (`scripts/make_seeds.py`): the seeds kept in
   each of the four slices, how many candidates were tried, and how many RoboDyna's expert failed.
