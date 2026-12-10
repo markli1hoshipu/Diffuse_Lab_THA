@@ -1,111 +1,118 @@
-"""Locate the bat and the exit in RGB-D, then hold the disc in the ball's lane."""
+"""RGB-D controller for the valley-ball station. All positions are in metres."""
+
+from collections import deque
+
 import numpy as np
 
 
-class Policy:
-    DOWN = (0.5, -0.5, 0.5, 0.5)
-    TABLE_Z = 0.74
+DOWN = [0.5, -0.5, 0.5, 0.5]
+TABLE_Z = 0.740
+HANDLE_TOP_Z = TABLE_Z + 0.075
+DISC_REST_Z = TABLE_Z + 0.077
+APPROACH, LOWER, CLOSE, LIFT, BLOCK = range(5)
 
+
+class Policy:
     def reset(self, info: dict) -> None:
-        self.phase = "approach"
-        self.rays = None
-        self.ball_y = []
-        self.close_steps = 0
+        self.side = None
+        self.phase = APPROACH
+        self.ticks = 0
+        self.ball_y = deque(maxlen=20)
 
     def _world_points(self, cam):
-        if self.rays is None:
+        depth = cam["depth"]
+        if self.side is None:
+            v, u = np.indices(depth.shape, dtype=np.float32)
             k = cam["intrinsic_cv"]
+            rays = np.stack(((u + 0.5 - k[0, 2]) / k[0, 0],
+                             (v + 0.5 - k[1, 2]) / k[1, 1],
+                             np.ones_like(depth)), axis=-1)
             extrinsic = cam["extrinsic_cv"]
-            v, u = np.indices(cam["depth"].shape)
-            rays = np.stack(((u - k[0, 2]) / k[0, 0],
-                             (v - k[1, 2]) / k[1, 1], np.ones_like(u)), axis=-1)
             self.rays = rays @ extrinsic[:, :3]
-            self.origin = -extrinsic[:, 3] @ extrinsic[:, :3]
+            self.eye = -extrinsic[:, 3] @ extrinsic[:, :3]
+        return self.rays * depth[:, :, None] + self.eye
 
-        return cam["depth"][:, :, None] * self.rays + self.origin
-
-    def _locate_station(self, obs, points, red, wood_color):
+    def _locate_station(self, points, red, wood, poses):
         x, y, z = points.transpose(2, 0, 1)
-        line = red & (abs(z - (self.TABLE_Z + .002)) < .003)
-        self.line_x = np.median(x[line])
+        line = red & (abs(z - (TABLE_Z + 0.002)) < 0.003) & (y > -0.11)
+        handle = (wood & (abs(x) > 0.12) & (abs(x) < 0.45) &
+                  (y < -0.17) & (abs(z - HANDLE_TOP_Z) < 0.004))
+
+        if line.any():
+            self.line_x = np.median(x[line])
+            self.initial_y = np.median(y[line])
+        else:
+            # When the line is occluded, the stand is still outside the lip.
+            stand = handle if handle.any() else red & (y < -0.12)
+            stand_x = np.median(x[stand]) if stand.any() else 0.26
+            self.line_x = stand_x - np.sign(stand_x) * 0.065
+            self.initial_y = 0.07
+
         self.sign = 1 if self.line_x > 0 else -1
         self.side = "right" if self.sign == 1 else "left"
-        self.home = {s: list(obs["endpose"][s]) for s in ("left", "right")}
-        self.mid_y = np.median(y[line & (abs(x - self.line_x) < .008)])
+        other = "left" if self.sign == 1 else "right"
+        self.rest = list(poses[other]) + [1.0]
 
-        # Sample the middle of the ramp surface just inside the lip, clear of
-        # the side rails. Add one ball radius to get the interception height.
-        lip_x = self.line_x - self.sign * .054
-        lip = ((abs(x - lip_x) < .007) & (abs(y - self.mid_y) < .065)
-               & (z > .76) & (z < .97))
-        self.hit_z = (np.median(z[lip]) if lip.any() else .854) + .018
-
-        # The wooden handle extends along -y. Its rear tip remains visible
-        # from above even when the resting gripper obscures most of the disc.
-        exit_side = x * self.sign > .10
-        wood = wood_color & (abs(z - .815) < .005) & (y < -.14) & exit_side
-        if wood.sum() > 5:
-            bat_x = np.median(x[wood])
-            shaft = wood & (abs(x - bat_x) < .013)
-            rear_y = np.percentile(y[shaft], 2) - .001
+        handle &= x * self.sign > 0
+        if handle.any():
+            hx, hy = np.median(points[handle], axis=0)[:2]
+            # The shaft runs along y. Its outer end stays visible even when
+            # the parked wrist hides part of the disc.
+            self.disc_y = np.quantile(y[handle], 0.02) + 0.158
         else:
-            face = red & (z > .758) & (z < .89) & (y < -.09) & exit_side
-            bat_x = np.median(x[face]) if face.any() else self.line_x + self.sign * .064
-            rear_y = (np.median(y[face]) if face.any() else -.17) - .15
+            disc = (red & (x * self.sign > 0) & (y < -0.09) &
+                    (z > TABLE_Z + 0.01) & (z < DISC_REST_Z + 0.06))
+            hx = np.median(x[disc]) if disc.any() else self.line_x + self.sign * 0.065
+            self.disc_y = np.median(y[disc]) if disc.any() else -0.16
+            hy = self.disc_y - 0.11
+        self.grasp = np.array([hx, hy, HANDLE_TOP_Z + 0.111])
 
-        self.pick = np.array([bat_x, rear_y + .048, .928])
-        self.resting_disc = np.array([bat_x, rear_y + .151, .818])
-
-    def _target(self, pos):
-        if self.phase == "approach":
-            if np.linalg.norm(pos - self.pick) >= .008:
-                return self.pick, 1.0
-            self.phase = "close"
-
-        if self.phase == "close":
-            self.close_steps += 1
-            if self.close_steps >= 5:
-                self.disc_offset = self.resting_disc - pos
-                self.phase = "lift"
-            return self.pick, 0.0
-
-        if self.phase == "lift":
-            target = self.pick + [0, 0, .09]
-            if pos[2] > target[2] - .012:
-                self.phase = "block"
-            return target, 0.0
-
-        lane_y = np.median(self.ball_y) if self.ball_y else self.mid_y
-        disc = np.array([self.line_x, lane_y, self.hit_z])
-        return disc - self.disc_offset, 0.0
+        # Sample the rolling surface just inside the exit, away from its
+        # vertical edge, and allow for the rise to the lip and ball radius.
+        lip = ((abs((x - self.line_x) * self.sign + 0.061) < 0.006) &
+               (abs(y - self.initial_y) < 0.05) & (z > 0.77) & (z < 0.93))
+        self.height = (np.median(z[lip]) if lip.any() else 0.85) + 0.035
 
     def act(self, obs: dict) -> dict:
         cam = obs["cameras"]["head_camera"]
-        first_frame = self.rays is None
         points = self._world_points(cam)
         x, y, z = points.transpose(2, 0, 1)
-        r, g, b = cam["rgb"].astype(float).transpose(2, 0, 1)
-        red = (r > 1.6 * g) & (r > 1.6 * b) & (r > 100)
-        if first_frame:
-            wood_color = (r > 1.10 * g) & (g > 1.18 * b)
-            self._locate_station(obs, points, red, wood_color)
+        r, g, b = cam["rgb"].astype(np.float32).transpose(2, 0, 1)
+        red = (r > 1.45 * g) & (r > 1.4 * b) & (r > 60)
+        if self.side is None:
+            wood = (r > 1.37 * b) & (g > 1.16 * b) & (r < 1.42 * g)
+            self._locate_station(points, red, wood, obs["endpose"])
 
-        # Measure the visible surface of the ball upstream of the bat. The
-        # camera looks from -y, so the surface is slightly nearer than its centre.
-        if len(self.ball_y) < 50:
-            upstream = (x - self.line_x) * self.sign < -.09
-            ball = red & upstream & (z > .763) & (z < 1.15) & (abs(y - self.mid_y) < .29)
-            if ball.sum() >= 7:
-                self.ball_y.append(float(np.median(y[ball])) + .004)
+        # Only track on the ramp. This excludes the line and the carried bat.
+        ball = (red & (z > 0.755) & (z < 1.1) & (y > -0.12) &
+                ((x - self.line_x) * self.sign < -0.085))
+        if np.count_nonzero(ball) >= 12:
+            self.ball_y.append(np.median(y[ball]) + 0.003)
 
-        pos = np.array(obs["endpose"][self.side][:3])
-        target, grip = self._target(pos)
-        delta = target - pos
-        dest = pos + delta * min(1, .06 / max(1e-8, np.linalg.norm(delta)))
-        action = []
-        for side in ("left", "right"):
-            if side == self.side:
-                action.extend([*dest, *self.DOWN, grip])
-            else:
-                action.extend([*self.home[side], 1.0])
+        dest = self.grasp.copy()
+        if self.phase == APPROACH:
+            dest[2] += 0.10
+        elif self.phase == LIFT:
+            dest[2] += 0.14
+        elif self.phase == BLOCK:
+            catch_y = np.median(self.ball_y) if self.ball_y else self.initial_y
+            dest += [self.line_x - self.grasp[0], catch_y - self.disc_y,
+                     self.height - DISC_REST_Z]
+
+        ee = np.asarray(obs["endpose"][self.side][:3])
+        delta = dest - ee
+        distance = np.linalg.norm(delta)
+        target = ee + delta * min(1.0, 0.045 / max(distance, 1e-6))
+        grip = float(self.phase < CLOSE)
+        # Clearing the holder only requires height. The loaded arm can settle
+        # a centimetre below its requested pose.
+        tolerance = 0.025 if self.phase == LIFT else 0.011
+        if self.phase < BLOCK and distance < tolerance:
+            self.ticks += 1
+            if self.ticks >= (4 if self.phase == CLOSE else 1):
+                self.phase += 1
+                self.ticks = 0
+
+        active = target.tolist() + DOWN + [grip]
+        action = active + self.rest if self.side == "left" else self.rest + active
         return {"type": "ee", "action": action}

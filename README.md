@@ -25,8 +25,8 @@ every task in four operating modes: the base task (`default`) and the variants `
 
 | Task | Capability assessed | Failure modes observed | How success is checked | QC |
 |---|---|---|---|---|
-| [`punch-dual-holes`](tasks/punch-dual-holes) | Real-time visual tracking and timing: find paper cards on two conveyor belts from RGB-D, decide when a card is under each punch head, and press each head's key with the right arm at the right moment. The controller is developed on belts that stop every card under the head and graded on belts that never stop, run 1.6x faster and carry one card fewer, so it has to work from what the camera shows and not from the rhythm of the belts. | Astra: a reactive controller (press when unpunched paper is under the head, press again if no hole appears) carried over to the unseen mode and passed with no margin (38/40); its two failures ran out of actions without every card punched. Luna: pressed each key when the depth image over its belt stopped changing, that is, waited for the belts to stop, the obvious fit to `default`; it solved all 40 of its own `default` runs and scored 0/40 in the evaluation, where the belts never stop (as does the `punch_stop_detector` shortcut). | The verifier runs the controller in a sandbox on 40 hidden `opt1+2` seeds in RoboDyna's evaluation loop; reward 1 iff at least 38 episodes reach RoboDyna's success check (every card punched, none spoiled, within 636 actions). | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference and alternate 40/40 (reward 1); skeleton and both shortcuts 0/40. Harbor end to end: oracle reward 1 (40/40), nop reward 0 (0/40). |
-| [`stop-valley-ball`](tasks/stop-valley-ball) | Visual tracking and interception against a deadline: find a ping-pong bat, a curved ramp and its exit from RGB-D; pick the bat up by its handle and measure where its disc ends up relative to the gripper; track a red ball rolling down the ramp and put the disc in its flight path before it lands, 4.5-7.5 s after the start. The controller is developed on balls that roll straight and graded on balls that bounce off the ramp's rails, with a black ball rolling beside the red one. | Astra: held the disc at the median position of the ball's early sightings across the ramp, which is exact for a ball that rolls straight (40/40 on `default` in its own tests) and wrong once the ball bounces off a rail before the exit; it never followed the ball (17/40). Luna: kept the disc on the ball's latest measured position across the ramp, so it followed the ball through rail bounces, but ignored the black ball and assumed a fixed offset from the gripper to the disc instead of measuring it (30/40). | Same harness on 40 hidden `opt1+2` seeds; RoboDyna's check needs the red ball to hit the bat's disc in the air, with the disc at least 6 cm above the table, before the ball lands and without the black ball hitting the disc (a hit is a touch within 5.95 cm of the disc's centre), within 275 actions. | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference 40/40 and alternate 39/40 (reward 1); skeleton 0/40, shortcuts 35, 19 and 15 of 40 (reward 0). Harbor end to end: oracle reward 1 (40/40), nop reward 0 (0/40). |
+| [`punch-dual-holes`](tasks/punch-dual-holes) | Real-time visual tracking and timing: find paper cards on two conveyor belts from RGB-D, decide when a card is under each punch head, and press each head's key with the right arm at the right moment. The controller is developed on belts that stop every card under the head and graded on belts that never stop, run 1.6x faster and carry one card fewer, so it has to work from what the camera shows and not from the rhythm of the belts. | Astra: watched a narrow strip of the card plane just past each punch in the depth image, pressed a key when a card's leading edge reached its strip and re-armed it when bare belt showed between two cards; nothing in it depends on the belts stopping or on the number of cards, and it passed (40/40). Luna: never got a controller to work on `default`, with 2 successes in the 17 `default` episodes it ran (both on seed 5); its last two edits went untested and left the controller using numpy without importing it, so it fails on its first action in every episode (0/40). | The verifier runs the controller in a sandbox on 40 hidden `opt1+2` seeds in RoboDyna's evaluation loop; reward 1 iff at least 38 episodes reach RoboDyna's success check (every card punched, none spoiled, within 636 actions). | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference and alternate 40/40 (reward 1); skeleton and both shortcuts 0/40. Harbor end to end: oracle reward 1 (40/40), nop reward 0 (0/40). |
+| [`stop-valley-ball`](tasks/stop-valley-ball) | Visual tracking and interception against a deadline: find a ping-pong bat, a curved ramp and its exit from RGB-D; pick the bat up by its handle and measure where its disc ends up relative to the gripper; track a red ball rolling down the ramp and put the disc in its flight path before it lands, 4.5-7.5 s after the start. The controller is developed on balls that roll straight and graded on balls that bounce off the ramp's rails, with a black ball rolling beside the red one. | Astra: held the disc at the exit on the median of the red ball's last 20 sightings across the ramp, so it followed the ball with a lag, and looked for nothing but the red ball; 3 of its 5 failures are on seeds where the reference without its black-ball dodge also fails, and in one the black ball comes to rest against the disc (35/40). Luna: moved the disc to where a line through the ball's last few sightings crosses the exit, so it followed the ball through rail bounces, but ignored the black ball, assumed a fixed gripper-to-disc offset and moved the bat in large jumps; in its failures the disc was not in the ball's path when the ball left (35/40). | Same harness on 40 hidden `opt1+2` seeds; RoboDyna's check needs the red ball to hit the bat's disc in the air, with the disc at least 6 cm above the table, before the ball lands and without the black ball hitting the disc (a hit is a touch within 5.95 cm of the disc's centre), within 275 actions. | Hidden seeds, GB10: reference 40/40 (reward 1), skeleton 0. Hidden seeds, x86 RTX 5080: reference 40/40 and alternate 39/40 (reward 1); skeleton 0/40, shortcuts 35, 19 and 15 of 40 (reward 0). Harbor end to end: oracle reward 1 (40/40), nop reward 0 (0/40). |
 
 ## Repository layout
 
@@ -201,7 +201,8 @@ In `punch-dual-holes` every shortcut scores 0: the controller that waits for the
 the natural fit to `default`, never fires once they run continuously, and fixed-period tapping
 without vision punches nothing. In `stop-valley-ball` the two controllers that never follow the
 ball (`valley_first_sight`, `valley_lane_centre`) succeed only when the ball happens to cross
-near where they wait, about half the time; Astra's controller is of the first kind and scored 17.
+near where they wait, about half the time; Astra's controller under the previous wording was of
+the first kind and scored 17.
 Ignoring the black ball (`valley_no_dodge`) costs 5 episodes of 40, enough to fail the 38/40 bar.
 
 **Independence from the reference.** The alternates share no code with the references and use
@@ -245,27 +246,37 @@ are in [`qc/results/agents/`](qc/results/agents).
 
 | Model | `punch-dual-holes` | `stop-valley-ball` |
 |---|---|---|
-| `gpt-6.2-astra` (Astra class) | reward 1 (38/40); 21 min, 15 `rd-eval` runs | reward 0 (17/40); 13 min, 8 `rd-eval` runs |
-| `gpt-6-luna` (Luna class) | reward 0 (0/40); 37 min, 9 `rd-eval` runs | reward 0 (30/40); 51 min, 21 `rd-eval` runs |
+| `gpt-6.2-astra` (Astra class) | reward 1 (40/40); 26 min, 11 `rd-eval` runs | reward 0 (35/40); 18 min, 8 `rd-eval` runs |
+| `gpt-6-luna` (Luna class) | reward 0 (0/40); 41 min, 17 `rd-eval` runs | reward 0 (35/40); 44 min, 20 `rd-eval` runs |
 
-Both Astra agents tested only on `default` (the only mode `rd-eval` runs), passed 40 of 40 of
-their own `default` episodes, worked only through `rd-eval` and the observations it saves, and
-stopped well before the hour. The punch agent's controller is reactive: each arm looks for
-unpunched paper under its head in the depth image, presses its key, and presses again if no hole
-appears. Nothing in it depends on the belts stopping or on the number of cards, so it carried over
-to the unseen mode. The valley agent's controller grasps the bat, lifts it, and holds the disc at
-the median position across the ramp of the ball's first 50 sightings upstream of the exit. On
-`default` that is where the ball leaves; with rail bounces it is not, and the disc never follows
-the ball.
+All four agents tested only on `default` (the only mode `rd-eval` runs), worked only through
+`rd-eval` and the observations it saves, and stopped within the hour. Both Astra agents' final
+controllers solved every `default` episode they ran (36 episodes for `punch`; seeds 0-7 and
+100-139 for `valley`). The punch agent's controller back-projects the depth image
+onto the plane of the card tops and watches a strip 12 mm past each punch centre: when a card's
+leading edge reaches the strip it presses that key, and it re-arms the key once bare belt shows in
+the strip between two cards. Nothing in it depends on the belts stopping or on the number of
+cards, so it carried over to the unseen mode without a failure. The valley agent's controller
+grasps the bat by its handle, lifts it and holds the disc just past the exit, across the ramp at
+the median of the red ball's last 20 sightings (about 1.2 s), so it follows the ball with a lag;
+it looks for nothing but the red ball. Three of its 5 failures are on seeds where the reference
+without its black-ball dodge (`valley_no_dodge`) also fails, and in the video of one (2450061) the
+two balls reach the exit side by side and the black ball comes to rest against the disc; on
+another (3225264) the red ball leaves the ramp over the edge of the disc.
 
-Both Luna agents also tested only on `default`, passed 40 of 40 of their own `default` episodes
-and stopped within the hour. The punch agent's controller has no card detection: it holds both
-arms over their keys at fixed positions and presses a key when the depth image over its belt
-stops changing, which in `default` is when a card is under the head; in the evaluation the belts
-never stop, and it scored 0. The valley agent's controller grasps the bat by its handle and keeps
-the disc on the ball's latest measured position across the ramp, so unlike Astra's it follows the
-ball after a rail bounce; it ignores the black ball and places the disc at a fixed offset from the
-gripper instead of measuring where the disc ended up, and scored 30/40.
+The Luna punch agent did not get a controller to work on `default`: it rewrote its controller
+between most runs, and of the 17 `default` episodes it ran, 2 succeeded (seed 5, twice). Its final
+version presses a key when a card's printed mark is inside a fixed window of the image and also
+taps both keys every 6 actions; its last two edits were not tested, and the submitted file uses
+numpy without importing it, so it fails on its first action in every episode. The Luna valley
+agent reported 40 of 40 on `default` seeds 0-39, but added up runs of several versions; its final
+version ran 20 of those episodes and solved all of them. Its controller grasps the bat, lifts it
+and moves the disc to where a line fitted to the red ball's last few sightings crosses the exit, so
+it follows the ball through rail bounces. It ignores the black ball, places the disc at a fixed
+offset from the gripper, and commands each move as one jump, which the station stretches to the
+arms' speed limits. In the failed episodes recorded on x86 the disc was not in the red ball's
+path when the ball left the ramp: the ball left beside the disc (2450061), or before the bat had
+reached the exit (5204055, 6070945).
 
 ## Design notes
 
@@ -296,7 +307,8 @@ sensors and its outcomes, not its physics; the black box gives the agent exactly
 | all four modes | 10 seeds of each mode | 40/40 | 40/40 |
 | `default`, `opt1`, `opt2`; told what `opt1+2` combines | 40 `opt1+2` seeds | 36 of the first 39 (fail) | 39/40 |
 | `default` only; told in text what the other modes change | 40 `opt1+2` seeds | 40/40 | 20 of the first 23 (fail) |
-| `default` only; told only about `default` (this repository) | 40 `opt1+2` seeds | 38/40 | 17/40 (fail) |
+| `default` only; told about `default`, including its belt stops and straight rolls | 40 `opt1+2` seeds | 38/40 | 17/40 (fail) |
+| `default` only; told only what holds in every mode (this repository) | 40 `opt1+2` seeds | 40/40 | 35/40 (fail) |
 
 (The verifier of the earlier versions stopped once a third episode had failed.) When it could run
 the evaluation conditions, or was told what they are, Astra built for them: with only `default`
@@ -311,8 +323,8 @@ mode unseen must not make the instruction wrong about it, so the instruction lea
 that holds only in `default` (that the belts stop each card under the head, that each belt carries
 4 cards, that the ball rolls straight). The success conditions it states hold in both modes: in
 `stop-valley-ball` only the red ball may hit the disc, which covers RoboDyna's black-ball rule
-without saying that a black ball exists. The agent runs above used the previous wording, which
-described `default`'s belt stops and straight rolls.
+without saying that a black ball exists. The agent runs above use this wording; the controllers of
+the runs with the previous wording (third row) are in commit `c9e8642`.
 
 **Why `stop-valley-ball` replaced `cook-meat`.** Under the black box Astra still solved
 `cook-meat` (40/40) after 18 minutes: once the steak, skillet and key are found, one colour
@@ -329,8 +341,8 @@ history of this repository (commit `38c4dc3`).
   starts inside the spoil zone, so a press during the start-up freeze fails the run. A spoiled
   card, or a card that leaves the head unpunched, fails the run, so guessing is punished. In
   `default` the belts stop every card under the head for 1.2-2.8 s, which makes timing easy and
-  invites a controller that presses when the belts stop (Luna's did); the evaluation's belts never
-  stop.
+  invites a controller that presses when the belts stop (Luna's did under the previous wording);
+  the evaluation's belts never stop.
 - `stop-valley-ball`: the ball leaves the ramp 4.5-7.5 s after the start, so the controller has
   to find the bat, grasp it, lift it and have the disc in place while the ball is still rolling,
   with no second try; it also has to measure where the disc ends up relative to the gripper, since

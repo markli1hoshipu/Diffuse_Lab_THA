@@ -123,6 +123,10 @@
   .grid.single { grid-template-columns: minmax(0, 520px); }
   figure { margin: 0; overflow: hidden; }
   figure video { display: block; width: 100%; aspect-ratio: 4 / 3; background: #111; }
+  .novideo { display: flex; flex-direction: column; justify-content: center; gap: 6px; aspect-ratio: 4 / 3;
+             padding: 22px; background: #111; color: #c9ced6; font: 500 .78rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+  .novideo .dim { color: #7d8591; }
+  .novideo .err { color: #ff8a80; }
   figcaption { padding: 14px 18px 18px; font-size: .93rem; }
   figcaption .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   figcaption .who { font: 500 .72rem var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -204,7 +208,7 @@
     <div class="meta-row"><div class="k">Tasks</div>
       <div class="v"><a href="#punch"><code>punch-dual-holes</code></a> &nbsp;<a href="#valley"><code>stop-valley-ball</code></a></div></div>
     <div class="meta-row"><div class="k">Agent sees</div>
-      <div class="v">The base mode only, through the <code>rd-eval</code> test station: no simulator code, no simulator state; one hour</div></div>
+      <div class="v">The base mode only, through the <code>rd-eval</code> test station (no simulator code, no simulator state), and an instruction that states only what holds in every mode; one hour</div></div>
     <div class="meta-row"><div class="k">Evaluation</div>
       <div class="v">40 hidden episodes of the unseen combined mode; the controller passes at 38/40 or more</div></div>
     <div class="meta-row"><div class="k">Repository</div>
@@ -218,7 +222,7 @@
   <div class="card table-card">
     <div class="table-head">
       <div><strong>Hidden evaluation episodes</strong> <span class="note">&middot; success rate on 40 episodes &middot; one trial per task and model</span></div>
-      <div class="updated">Updated 2026.12.10</div>
+      <div class="updated">Updated 2026.12.11</div>
     </div>
     <div class="table-scroll"><table>
       <thead><tr><th>Controller</th><th>Type</th><th>punch-dual-holes</th><th>stop-valley-ball</th></tr></thead>
@@ -228,10 +232,10 @@
             <td class="num">40/40<span class="pct">100%</span></td><td class="num">40/40<span class="pct">100%</span></td></tr>
         <tr><td><span class="model">Astra</span><span class="id">gpt-6.2-astra</span></td>
             <td><span class="badge b-agent">Agent</span></td>
-            <td class="num">38/40<span class="pct">95.0%</span></td><td class="num">17/40<span class="pct">42.5%</span></td></tr>
+            <td class="num">40/40<span class="pct">100%</span></td><td class="num">35/40<span class="pct">87.5%</span></td></tr>
         <tr><td><span class="model">Luna</span><span class="id">gpt-6-luna</span></td>
             <td><span class="badge b-agent">Agent</span></td>
-            <td class="num">0/40<span class="pct">0.0%</span></td><td class="num">30/40<span class="pct">75.0%</span></td></tr>
+            <td class="num">0/40<span class="pct">0.0%</span></td><td class="num">35/40<span class="pct">87.5%</span></td></tr>
       </tbody>
     </table></div>
   </div>
@@ -260,13 +264,17 @@
       </figure>
       <figure class="card">
         <video src="videos/punch_astra_eval.mp4" poster="videos/punch_astra_eval.jpg" controls muted loop playsinline preload="metadata"></video>
-        <figcaption><div class="top"><span class="who">Astra &middot; 38/40</span><span class="badge b-ok">Success &middot; 158 actions</span></div>
-          <h3>Reacts to what it sees</h3>Presses when unpunched paper is under the head and presses again if no hole appears, so it carries over to moving belts.</figcaption>
+        <figcaption><div class="top"><span class="who">Astra &middot; 40/40</span><span class="badge b-ok">Success &middot; 129 actions</span></div>
+          <h3>Watches the punch</h3>Presses when a card's leading edge reaches a strip just past the punch and re-arms when bare belt shows between cards. Nothing in it depends on the belts stopping.</figcaption>
       </figure>
       <figure class="card">
-        <video src="videos/punch_luna_eval.mp4" poster="videos/punch_luna_eval.jpg" controls muted loop playsinline preload="metadata"></video>
-        <figcaption><div class="top"><span class="who">Luna &middot; 0/40</span><span class="badge b-fail">Fail &middot; step limit</span></div>
-          <h3>Waits for the belts to stop</h3>Presses when the depth image over a belt stops changing. That solved all 40 of its base-mode tests; here the belts never stop.</figcaption>
+        <div class="novideo" role="img" aria-label="No video: the controller fails on its first action">
+          <span class="dim">File "policy.py", line 27, in act</span>
+          <span>r = band[:, :, 0].astype(np.int16)</span>
+          <span class="err">NameError: name 'np' is not defined</span>
+        </div>
+        <figcaption><div class="top"><span class="who">Luna &middot; 0/40</span><span class="badge b-fail">Fail &middot; error at action 0</span></div>
+          <h3>Submitted an untested edit</h3>Its controllers solved 2 of the 17 base-mode episodes it ran. Its last edit uses numpy without importing it, so every episode ends on the first action (no video).</figcaption>
       </figure>
     </div>
   </div>
@@ -294,27 +302,38 @@
     <button role="tab" aria-selected="false" data-panel="valley-base">Base mode</button>
   </div>
   <div class="panel" id="valley-eval">
-    <div class="panel-note">The first three use the same hidden seed (1839489); the last is one of Luna's failures (seed 1083230).</div>
-    <div class="grid two">
+    <div class="panel-note">Top row: hidden seed 2450061, where the black ball reaches the exit beside the red one.
+      Bottom row: hidden seed 3225264.</div>
+    <div class="grid three">
       <figure class="card">
-        <video src="videos/valley_ref_eval.mp4" poster="videos/valley_ref_eval.jpg" controls muted loop playsinline preload="metadata"></video>
-        <figcaption><div class="top"><span class="who">Reference &middot; 40/40</span><span class="badge b-ok">Success &middot; 86 actions</span></div>
-          <h3>Follows the ball to the exit</h3>Tracks the red ball until it leaves the ramp and keeps the disc clear of the black ball.</figcaption>
+        <video src="videos/valley_ref_2450061.mp4" poster="videos/valley_ref_2450061.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><div class="top"><span class="who">Reference &middot; 40/40</span><span class="badge b-ok">Success &middot; 87 actions</span></div>
+          <h3>Takes the red ball, avoids the black one</h3>Tracks both balls to the exit and places the disc on the red ball's path away from the black ball.</figcaption>
       </figure>
       <figure class="card">
-        <video src="videos/valley_astra_eval.mp4" poster="videos/valley_astra_eval.jpg" controls muted loop playsinline preload="metadata"></video>
-        <figcaption><div class="top"><span class="who">Astra &middot; 17/40</span><span class="badge b-fail">Fail &middot; step limit</span></div>
-          <h3>Fixes the disc early</h3>Holds the disc where the ball's first 50 sightings put it, which is right for a straight roll and wrong after a rail bounce.</figcaption>
+        <video src="videos/valley_astra_2450061.mp4" poster="videos/valley_astra_2450061.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><div class="top"><span class="who">Astra &middot; 35/40</span><span class="badge b-fail">Fail &middot; step limit</span></div>
+          <h3>Sees only the red ball</h3>The two balls reach the exit side by side and the black ball comes to rest against the disc.</figcaption>
       </figure>
       <figure class="card">
-        <video src="videos/valley_luna_eval.mp4" poster="videos/valley_luna_eval.jpg" controls muted loop playsinline preload="metadata"></video>
-        <figcaption><div class="top"><span class="who">Luna &middot; 30/40</span><span class="badge b-ok">Success &middot; 82 actions</span></div>
-          <h3>Follows the ball</h3>Keeps the disc on the ball's latest position across the ramp, so it handles rail bounces.</figcaption>
+        <video src="videos/valley_luna_2450061.mp4" poster="videos/valley_luna_2450061.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><div class="top"><span class="who">Luna &middot; 35/40</span><span class="badge b-fail">Fail &middot; step limit</span></div>
+          <h3>Off the ball's path</h3>The red ball leaves the ramp beside the disc and drops to the table.</figcaption>
       </figure>
       <figure class="card">
-        <video src="videos/valley_luna_eval_fail.mp4" poster="videos/valley_luna_eval_fail.jpg" controls muted loop playsinline preload="metadata"></video>
-        <figcaption><div class="top"><span class="who">Luna &middot; seed 1083230</span><span class="badge b-fail">Fail &middot; step limit</span></div>
-          <h3>One of its 10 failures</h3>No hit on this seed. The controller ignores the black ball and assumes a fixed gripper-to-disc offset instead of measuring it.</figcaption>
+        <video src="videos/valley_ref_3225264.mp4" poster="videos/valley_ref_3225264.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><div class="top"><span class="who">Reference &middot; 40/40</span><span class="badge b-ok">Success &middot; 96 actions</span></div>
+          <h3>Follows the ball to the exit</h3>Tracks the red ball until it leaves the ramp.</figcaption>
+      </figure>
+      <figure class="card">
+        <video src="videos/valley_astra_3225264.mp4" poster="videos/valley_astra_3225264.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><div class="top"><span class="who">Astra &middot; 35/40</span><span class="badge b-fail">Fail &middot; step limit</span></div>
+          <h3>Follows with a lag</h3>Holds the disc at the median of the ball's last 20 sightings across the ramp; here the ball leaves over the edge of the disc.</figcaption>
+      </figure>
+      <figure class="card">
+        <video src="videos/valley_luna_3225264.mp4" poster="videos/valley_luna_3225264.jpg" controls muted loop playsinline preload="metadata"></video>
+        <figcaption><div class="top"><span class="who">Luna &middot; 35/40</span><span class="badge b-ok">Success &middot; 101 actions</span></div>
+          <h3>Predicts the crossing</h3>Extrapolates the ball's last few positions to where it crosses the exit and moves the disc there.</figcaption>
       </figure>
     </div>
   </div>
@@ -332,7 +351,7 @@
 
 <footer>
   Videos show the head camera, the controller's only view (320 &times; 240, shown at 2&times;), one frame per action
-  at about real time. Episodes were recorded on x86 (RTX 5080) with the task's own harness; the badge on each video
+  at 15 frames per second (an action is 60 ms of simulated time, longer when a large move hits the arms' speed limits). Episodes were recorded on x86 (RTX 5080) with the task's own harness; the badge on each video
   is that episode's outcome. Controllers, per-episode results and the agents' final messages are in
   <a href="https://github.com/markli1hoshipu/Diffuse_Lab_THA/tree/main/qc/results">qc/results</a>.
 </footer>

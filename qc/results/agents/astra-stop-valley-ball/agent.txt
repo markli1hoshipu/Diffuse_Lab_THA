@@ -1,3 +1,3 @@
-Implemented [policy.py](/workspace/controller/policy.py). The controller uses the head camera’s RGB-D image to locate the handle and ramp exit, grasps the bat with the exit-side arm, and aligns the disc with the ball’s observed path.
+Implemented the controller in [policy.py](/workspace/controller/policy.py). It uses the head-camera RGB-D image to locate the bat handle and ramp exit, then uses arm feedback to grasp the bat and hold its disc in the ball’s path.
 
-**Validation:** `rd-eval` recorded **40 successes in 40 episodes** on seeds 0–39, covering both exit directions. Interceptions took 77–103 actions, with about 4 ms of policy time per action on average.
+**Validation:** The controller succeeded on **40 of 40 episodes** with `rd-eval` on seeds 100–139. Policy time averaged **4.2 ms per action**, well within the 500 ms budget.

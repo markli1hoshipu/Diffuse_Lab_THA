@@ -1,98 +1,70 @@
-"""Dual card-punch controller using depth feedback at each punch head."""
+"""Operate each key when the leading edge of a card reaches its punch."""
 
 import numpy as np
 
 
-SIDES = ("left", "right")
-CARD_TOP_Z = 0.7647
-
-# Joint targets calibrated at this station, one row per arm. The approach
-# waypoint clears the punch housing. Both vertical strokes keep the jaws shut.
-APPROACH = np.array([
-    [-1.50825, -1.92113, -1.09071, -1.70055, 1.57080, 0.06254],
-    [-1.42492, -1.90665, -1.11469, -1.69104, 1.57080, 0.14587],
-])
-RELEASE = np.array([
-    [-1.47281, -2.19686, -1.16981, -1.34572, 1.57079, 0.09799],
-    [-1.36139, -2.18714, -1.18582, -1.33942, 1.57079, 0.20941],
-])
-PRESS = np.array([
-    [-1.47281, -2.32018, -1.33376, -1.05844, 1.57079, 0.09799],
-    [-1.36139, -2.31196, -1.34895, -1.05148, 1.57079, 0.20941],
-])
+# Heights and XY positions are in the station's world frame, in metres.
+CARD_HEIGHT = 0.764
+BELT_HEIGHT = 0.756
+BELT_Y = -0.050
+KEY_Y = 0.080
+KEY_X = (-0.260, 0.260)
+DOWNWARD = (0.5, -0.5, 0.5, 0.5)
+PRESS_HEIGHT = 0.895
+RELEASE_HEIGHT = 0.982
+HOLD_STEPS = 8
 
 
 class Policy:
     def reset(self, info: dict) -> None:
-        self.regions = []
-        self.covered_frames = [0, 0]
+        self.windows = []
+        self.armed = [True, True]
         self.last_press = [-100, -100]
 
-    def _locate_heads(self, camera):
-        depth = camera["depth"]
+    def _locate_windows(self, camera):
+        # Intersect pixel rays with the plane of the cards. Keep the few rays
+        # near each head so subsequent frames need only sparse depth reads.
         intr = camera["intrinsic_cv"]
-        ext = camera["extrinsic_cv"]
-        v, u = np.indices(depth.shape)
-        rays = np.stack(((u - intr[0, 2]) / intr[0, 0],
-                         (v - intr[1, 2]) / intr[1, 1],
-                         np.ones_like(u)), axis=-1)
-        world_rays = rays @ ext[:, :3]
-        origin = -ext[:, 3] @ ext[:, :3]
-        surface = origin + world_rays * depth[:, :, None]
+        extr = camera["extrinsic_cv"]
+        row, col = np.indices(camera["depth"].shape)
+        pixels = np.stack((col + 0.5, row + 0.5, np.ones_like(row)), axis=-1)
+        rays = pixels @ np.linalg.inv(intr).T @ extr[:, :3]
+        self.origin = -extr[:, :3].T @ extr[:, 3]
+        distance = (CARD_HEIGHT - self.origin[2]) / rays[..., 2]
+        plane = self.origin + rays * distance[..., None]
 
-        # Intersect each camera ray with the plane of an unpunched card.
-        card_depth = (CARD_TOP_Z - origin[2]) / world_rays[:, :, 2]
-        card_plane = origin + world_rays * card_depth[:, :, None]
-        for nominal_x in (-0.196, 0.196):
-            head_top = ((abs(surface[:, :, 0] - nominal_x) < 0.04)
-                        & (abs(surface[:, :, 1] + 0.05) < 0.04)
-                        & (abs(surface[:, :, 2] - 0.958) < 0.004))
-            if np.count_nonzero(head_top) >= 8:
-                x, y = np.median(surface[head_top, :2], axis=0)
-            else:
-                x, y = nominal_x, -0.05
-            # Use the near half of the lane; the punch itself can hide its
-            # far edge. Bound the estimate when only one face of the head shows.
-            y = np.clip(y, -0.055, -0.045) - 0.006
-            patch = ((abs(card_plane[:, :, 0] - x) < 0.010)
-                     & (abs(card_plane[:, :, 1] - y) < 0.009))
-            self.regions.append((np.where(patch), card_depth[patch]))
+        for strip_x in (-0.188, 0.188):
+            # The strip is 12 mm downstream of the punch center. When a
+            # leading edge gets here the card already overlaps the punch.
+            nearby = (abs(plane[..., 0] - strip_x) < 0.011) & (
+                abs(plane[..., 1] - BELT_Y) < 0.031
+            )
+            index = np.nonzero(nearby)
+            self.windows.append((index, rays[index], strip_x))
 
     def act(self, obs: dict) -> dict:
         camera = obs["cameras"]["head_camera"]
-        if not self.regions:
-            self._locate_heads(camera)
+        if not self.windows:
+            self._locate_windows(camera)
 
         step = obs["step"]
         action = []
-        for i, side in enumerate(SIDES):
-            pixels, expected_depth = self.regions[i]
-            depth_error = camera["depth"][pixels] - expected_depth
-            paper = np.count_nonzero(abs(depth_error) < 0.002)
-            # Belt, paper, and punch mark all lie within 12 mm of the paper
-            # plane. Exclude pixels occluded by a wrist or the punch housing.
-            visible = np.count_nonzero(abs(depth_error) < 0.012)
-            if paper >= 5 and paper >= 0.84 * visible:
-                self.covered_frames[i] += 1
-            else:
-                self.covered_frames[i] = 0
+        for side, (index, rays, strip_x) in enumerate(self.windows):
+            depth = camera["depth"][index]
+            x, y, z = (self.origin + rays * depth[:, None]).T
+            strip = (abs(x - strip_x) < 0.006) & (abs(y - BELT_Y) < 0.024)
+            card_pixels = np.count_nonzero(strip & (abs(z - CARD_HEIGHT) < 0.002))
+            belt_pixels = np.count_nonzero(strip & (abs(z - BELT_HEIGHT) < 0.002))
 
-            # The raised punch mark falls outside the paper depth band. A
-            # missed stroke leaves paper visible and can be retried on release.
-            if step > 30 and step - self.last_press[i] >= 15 and self.covered_frames[i] >= 4:
-                self.last_press[i] = step
-            if step < 12:
-                goal = APPROACH[i]
-            elif step - self.last_press[i] < 8:
-                goal = PRESS[i]
-            else:
-                goal = RELEASE[i]
+            if self.armed[side] and card_pixels >= 10 and step >= 12:
+                self.last_press[side] = step
+                self.armed[side] = False
+            elif step - self.last_press[side] >= HOLD_STEPS and belt_pixels >= 28:
+                # The exposed belt between cards resets this key independently.
+                self.armed[side] = True
 
-            current = np.asarray(obs["qpos"][side + "_arm"])
-            offset = goal - current
-            # Limit the largest joint increment and synchronize the other joints.
-            scale = 0.072 / max(0.072, np.max(abs(offset)))
-            action.extend((current + scale * offset).tolist())
-            action.append(0.0)
+            pressing = step - self.last_press[side] < HOLD_STEPS
+            height = PRESS_HEIGHT if pressing else RELEASE_HEIGHT
+            action.extend((KEY_X[side], KEY_Y, height, *DOWNWARD, 0.0))
 
-        return {"type": "qpos", "action": action}
+        return {"type": "ee", "action": action}

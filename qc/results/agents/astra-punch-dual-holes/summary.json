@@ -3,499 +3,497 @@
  "episodes": 40,
  "max_failures": 2,
  "episodes_run": 40,
- "successes": 38,
- "failures": 2,
+ "successes": 40,
+ "failures": 0,
  "reward": 1,
  "by_scenario": {
   "opt1+2": {
    "episodes": 40,
-   "successes": 38
+   "successes": 40
   }
  },
- "fail_reasons": {
-  "step_limit": 2
- },
- "wall_s": 354.4,
+ "fail_reasons": {},
+ "wall_s": 734.9,
  "results": [
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1222010,
    "success": true,
-   "steps": 158,
+   "steps": 129,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 40.3
+   "policy_s": 0.2,
+   "wall_s": 80.6
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1389179,
    "success": true,
-   "steps": 156,
+   "steps": 128,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 32.8
+   "policy_s": 0.2,
+   "wall_s": 75.5
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1401095,
    "success": true,
-   "steps": 143,
+   "steps": 116,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.2,
-   "wall_s": 31.2
+   "policy_s": 0.3,
+   "wall_s": 69.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1486479,
    "success": true,
-   "steps": 141,
+   "steps": 114,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 31.5
+   "wall_s": 70.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1672336,
    "success": true,
-   "steps": 147,
+   "steps": 115,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 36.4
+   "policy_s": 0.2,
+   "wall_s": 72.2
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1786054,
    "success": true,
-   "steps": 148,
+   "steps": 121,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 30.5
+   "policy_s": 0.2,
+   "wall_s": 69.6
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 1951670,
    "success": true,
-   "steps": 148,
+   "steps": 114,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 30.0
+   "policy_s": 0.2,
+   "wall_s": 72.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 2070994,
    "success": true,
-   "steps": 151,
+   "steps": 122,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 29.7
+   "policy_s": 0.2,
+   "wall_s": 76.4
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 2340366,
-   "success": false,
-   "steps": 636,
+   "success": true,
+   "steps": 111,
    "step_limit": 636,
-   "fail_reason": "step_limit",
+   "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 65.1
+   "policy_s": 0.2,
+   "wall_s": 68.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 2545726,
    "success": true,
-   "steps": 147,
+   "steps": 119,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.4,
-   "wall_s": 19.7
+   "policy_s": 0.2,
+   "wall_s": 70.5
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 2709417,
    "success": true,
-   "steps": 154,
+   "steps": 126,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.3,
-   "wall_s": 40.6
+   "wall_s": 79.8
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 2916465,
    "success": true,
-   "steps": 145,
+   "steps": 116,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 32.1
+   "policy_s": 0.2,
+   "wall_s": 70.4
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 2980181,
    "success": true,
-   "steps": 144,
+   "steps": 117,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.3,
-   "wall_s": 29.7
+   "wall_s": 69.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3051390,
    "success": true,
-   "steps": 140,
+   "steps": 113,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 31.7
+   "wall_s": 71.3
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3161262,
    "success": true,
-   "steps": 142,
+   "steps": 115,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 34.6
+   "policy_s": 0.2,
+   "wall_s": 69.3
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3247851,
    "success": true,
-   "steps": 145,
+   "steps": 115,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.2,
-   "wall_s": 27.8
+   "policy_s": 0.3,
+   "wall_s": 65.2
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3363851,
    "success": true,
-   "steps": 146,
+   "steps": 114,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 26.1
+   "wall_s": 73.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3396388,
    "success": true,
-   "steps": 160,
+   "steps": 131,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 28.7
+   "policy_s": 0.2,
+   "wall_s": 72.2
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3525281,
    "success": true,
-   "steps": 146,
+   "steps": 118,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 28.8
+   "policy_s": 0.2,
+   "wall_s": 61.8
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3715837,
    "success": true,
-   "steps": 144,
+   "steps": 117,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.2,
-   "wall_s": 33.7
+   "policy_s": 0.3,
+   "wall_s": 62.8
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3725159,
    "success": true,
-   "steps": 141,
+   "steps": 111,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 38.1
+   "wall_s": 70.6
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 3979031,
    "success": true,
-   "steps": 155,
+   "steps": 126,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 29.2
+   "policy_s": 0.2,
+   "wall_s": 81.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 4033501,
    "success": true,
-   "steps": 138,
+   "steps": 109,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 24.9
+   "wall_s": 69.1
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 4382475,
    "success": true,
-   "steps": 160,
+   "steps": 129,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.3,
-   "wall_s": 27.1
+   "wall_s": 77.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 4456898,
    "success": true,
-   "steps": 141,
+   "steps": 114,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 29.7
+   "policy_s": 0.2,
+   "wall_s": 71.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 4835376,
    "success": true,
-   "steps": 141,
+   "steps": 112,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 29.7
+   "policy_s": 0.2,
+   "wall_s": 69.4
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 5167488,
    "success": true,
-   "steps": 142,
+   "steps": 114,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 31.5
+   "policy_s": 0.2,
+   "wall_s": 72.1
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 5418103,
    "success": true,
-   "steps": 148,
+   "steps": 121,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 31.5
+   "policy_s": 0.2,
+   "wall_s": 75.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 6051656,
    "success": true,
-   "steps": 132,
+   "steps": 103,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 30.3
+   "policy_s": 0.2,
+   "wall_s": 66.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 6665843,
    "success": true,
-   "steps": 159,
+   "steps": 130,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 36.7
+   "policy_s": 0.2,
+   "wall_s": 73.4
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 6779184,
    "success": true,
-   "steps": 150,
+   "steps": 117,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 39.0
+   "wall_s": 75.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 7082217,
    "success": true,
-   "steps": 154,
+   "steps": 126,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 34.5
+   "policy_s": 0.2,
+   "wall_s": 76.6
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 7221306,
    "success": true,
-   "steps": 150,
+   "steps": 120,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 32.5
+   "policy_s": 0.2,
+   "wall_s": 72.9
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 7308730,
-   "success": false,
-   "steps": 636,
+   "success": true,
+   "steps": 112,
    "step_limit": 636,
-   "fail_reason": "step_limit",
+   "fail_reason": null,
    "policy_error": null,
-   "policy_s": 1.1,
-   "wall_s": 69.9
+   "policy_s": 0.2,
+   "wall_s": 71.0
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 7397588,
    "success": true,
-   "steps": 150,
+   "steps": 120,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 31.8
+   "policy_s": 0.2,
+   "wall_s": 71.8
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 7920499,
    "success": true,
-   "steps": 143,
+   "steps": 113,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 30.2
+   "policy_s": 0.2,
+   "wall_s": 68.7
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 8043448,
    "success": true,
-   "steps": 150,
+   "steps": 123,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 32.3
+   "policy_s": 0.2,
+   "wall_s": 74.3
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 8503415,
    "success": true,
-   "steps": 160,
+   "steps": 131,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 33.1
+   "policy_s": 0.2,
+   "wall_s": 77.8
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 8595088,
    "success": true,
-   "steps": 156,
+   "steps": 123,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
    "policy_s": 0.2,
-   "wall_s": 24.6
+   "wall_s": 71.9
   },
   {
    "task": "punch_dual_holes",
    "scenario": "opt1+2",
    "seed": 9909939,
    "success": true,
-   "steps": 143,
+   "steps": 112,
    "step_limit": 636,
    "fail_reason": null,
    "policy_error": null,
-   "policy_s": 0.3,
-   "wall_s": 19.7
+   "policy_s": 0.2,
+   "wall_s": 66.8
   }
  ]
 }

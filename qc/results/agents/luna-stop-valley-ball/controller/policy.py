@@ -1,187 +1,255 @@
-import cv2
 import numpy as np
+import cv2
 
 
-DOWN = [0.5, -0.5, 0.5, 0.5]
+DOWN = np.array([0.5, -0.5, 0.5, 0.5], dtype=float)
+BALL_R = 0.018
 
 
 class Policy:
-    def reset(self, info: dict) -> None:
+    def reset(self, info):
         self.info = info
-        self.prev_ball = None
-        self.ball_direction = None
-        self.direction_candidate = None
-        self.direction_count = 0
+        self.hist = []
+        self.exit_sign = None
         self.arm = None
+        self.stage = "choose"
         self.grasp = None
-        self.phase = 0
-        self.last_ball = None
-        self.last_step = -1
-        self.disc_offset = np.array([0.0, 0.10, -0.10])
-        self.target_disc = None
+        self.offset = None
+        self.target = None
+        self.pick_wait = 0
+        self.previous_ball_uv = None
+        self.line_x = None
 
-    @staticmethod
-    def _world_from_pixel(u, v, z, K, inv_ext):
-        p = np.array([(u - K[0, 2]) * z / K[0, 0],
-                      (v - K[1, 2]) * z / K[1, 1], z, 1.0])
-        return (inv_ext @ p)[:3]
+    def _world(self, u, v, d, K, E):
+        if d <= 0:
+            return None
+        cam = np.array([(u-K[0, 2])*d/K[0, 0], (v-K[1, 2])*d/K[1, 1], d, 1.0])
+        inv = np.linalg.inv(np.vstack((E, [0., 0., 0., 1.])))
+        p = (inv @ cam)[:3]
+        # The depth camera sees the front surface of the ball.
+        p += inv[:3, 2] * BALL_R
+        return p
 
-    def _vision(self, obs):
-        cam = obs["cameras"]["head_camera"]
-        rgb = cam["rgb"]
-        depth = cam["depth"]
-        K = cam["intrinsic_cv"]
-        ext = np.vstack((cam["extrinsic_cv"], [0., 0., 0., 1.]))
-        inv_ext = np.linalg.inv(ext)
-
-        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
-        red = (cv2.inRange(hsv, np.array([0, 100, 65]), np.array([13, 255, 255])) |
-               cv2.inRange(hsv, np.array([168, 100, 65]), np.array([180, 255, 255])))
-        n, labels, stats, centers = cv2.connectedComponentsWithStats(red)
-        candidates = []
+    def _detections(self, obs):
+        c = obs["cameras"]["head_camera"]
+        rgb = c["rgb"]
+        depth = c["depth"]
+        K, E = c["intrinsic_cv"], c["extrinsic_cv"]
+        r, g, b = [rgb[:, :, i].astype(np.int16) for i in range(3)]
+        mask = (r > 100) & (r > g * 1.35) & (r > b * 1.30) & ((r-g) > 35)
+        n, lab, stats, cent = cv2.connectedComponentsWithStats(mask.astype(np.uint8), 8)
+        cand = []
+        lines = []
         for i in range(1, n):
             x, y, w, h, area = stats[i]
-            if area < 15 or area > 220 or w < 4 or h < 4 or w > 20 or h > 20:
+            if 20 <= h <= 100 and 2 <= w <= 10 and area >= 35:
+                u0, v0 = cent[i]
+                pix0 = (lab == i) & (depth > .2)
+                if np.any(pix0):
+                    d0 = float(np.median(depth[pix0]))
+                    lpt = self._world(float(u0), float(v0), d0, K, E)
+                    lines.append((float(lpt[0]), float(u0)))
+            if area < 18 or area > 180 or h > 18 or w > 18:
                 continue
-            # The ball rolls on the ramp in the upper part of the image; this
-            # excludes the compact red face of the parked bat below the ramp.
-            if y > 150:
+            aspect = max(w, h) / max(1, min(w, h))
+            if aspect > 2.25:
                 continue
-            # The ball is compact. This excludes the vertical red marker and bat.
-            if max(w, h) / max(1, min(w, h)) > 1.8:
+            u, v = cent[i]
+            # The bat edge and its holder occupy the lower part of the image.
+            # Ball centers remain above this band, including during the flight.
+            if v > 160:
                 continue
-            ys, xs = np.where(labels == i)
-            zs = depth[ys, xs]
-            valid = zs[(zs > 0.2) & np.isfinite(zs)]
-            if len(valid) == 0:
+            pix = (lab == i) & (depth > .2)
+            if not np.any(pix):
                 continue
-            z = float(np.median(valid))
-            u, v = centers[i]
-            point = self._world_from_pixel(u, v, z, K, inv_ext)
-            # Correct the visible surface of the ball back toward its centre.
-            point += np.array([0.0, -0.007, 0.016])
-            candidates.append((point, float(u), float(v), int(area)))
+            d = float(np.median(depth[pix]))
+            p = self._world(float(u), float(v), d, K, E)
+            if p is None:
+                continue
+            # Prefer a compact, ball-sized component, and temporal continuity.
+            score = abs(area - 75) / 75 + .6 * abs(aspect - 1)
+            if self.previous_ball_uv is not None:
+                score += min(3., np.linalg.norm(np.array([u, v])-self.previous_ball_uv)/45.)
+            cand.append((score, np.array([u, v]), p, area))
+        if not cand:
+            if self.exit_sign is not None and lines:
+                # The painted line lies between the ramp exit and the bat holder.
+                arm_x = obs["endpose"]["left" if self.exit_sign < 0 else "right"][0]
+                valid = [lx for lx, _ in lines if (lx > arm_x if self.exit_sign < 0 else lx < arm_x)]
+                if valid:
+                    self.line_x = min(valid, key=lambda x: abs(x-arm_x))
+            return None
+        _, uv, p, _ = min(cand, key=lambda z: z[0])
+        self.previous_ball_uv = uv
+        if self.exit_sign is not None and lines:
+            arm_x = obs["endpose"]["left" if self.exit_sign < 0 else "right"][0]
+            valid = [lx for lx, _ in lines if (lx > arm_x if self.exit_sign < 0 else lx < arm_x)]
+            if valid:
+                self.line_x = min(valid, key=lambda x: abs(x-arm_x))
+        return p, uv
 
-        ball = None
-        if candidates:
-            if self.prev_ball is None:
-                # Initially the ball is near one of the ramp's high ends.
-                ball = max(candidates, key=lambda q: (abs(q[1] - 160), q[3]))
-            else:
-                ball = min(candidates, key=lambda q: np.linalg.norm(q[0] - self.prev_ball))
-            if self.prev_ball is not None:
-                dx = ball[0][0] - self.prev_ball[0]
-                if abs(dx) > 0.003:
-                    sign = 1.0 if dx > 0 else -1.0
-                    if sign == self.direction_candidate:
-                        self.direction_count += 1
-                    else:
-                        self.direction_candidate = sign
-                        self.direction_count = 1
-                    # Ignore a one-frame jump between red objects before
-                    # selecting which arm moves to the bat.
-                    if self.ball_direction is None and self.direction_count >= 2:
-                        self.ball_direction = sign
-            self.prev_ball = ball[0].copy()
-            self.last_ball = ball[0].copy()
-
-        # Locate the wooden handle by its brown HSV colour. The ramp is excluded
-        # by requiring a compact component in the foreground half of the image.
-        brown = cv2.inRange(hsv, np.array([5, 40, 40]), np.array([30, 255, 220]))
-        nb, lab_b, st_b, cen_b = cv2.connectedComponentsWithStats(brown)
-        handles = []
-        for i in range(1, nb):
-            x, y, w, h, area = st_b[i]
-            if y < 150 or area < 80 or area > 600 or not (4 <= w <= 18) or not (18 <= h <= 55):
+    def _handle(self, obs, sign):
+        c = obs["cameras"]["head_camera"]
+        rgb, depth = c["rgb"], c["depth"]
+        r, g, b = [rgb[:, :, i].astype(np.int16) for i in range(3)]
+        # The wooden handle is the small brown component below the arm wrist.
+        mask = (r > g + 18) & (g > b + 15) & (r > 100) & (g < 215) & (b < 180)
+        h, w = mask.shape
+        xx = np.arange(w)[None, :]
+        mask &= (xx < 145) if sign < 0 else (xx > 175)
+        mask[:155] = False
+        mask[226:] = False
+        n, lab, stats, cent = cv2.connectedComponentsWithStats(mask.astype(np.uint8), 8)
+        options = []
+        for i in range(1, n):
+            x, y, ww, hh, area = stats[i]
+            if area < 35 or area > 500 or hh < 10 or hh > 60:
                 continue
-            # A handle has a narrow vertical image footprint.
-            if h / max(w, 1) < 1.6:
+            u, v = cent[i]
+            pix = (lab == i) & (depth > .2)
+            if not np.any(pix):
                 continue
-            ys, xs = np.where(lab_b == i)
-            zs = depth[ys, xs]
-            valid = zs[(zs > 0.2) & np.isfinite(zs)]
-            if len(valid) == 0:
-                continue
-            z = float(np.median(valid))
-            u, v = cen_b[i]
-            p = self._world_from_pixel(u, v, z, K, inv_ext)
-            handles.append((p, int(area)))
+            d = float(np.median(depth[pix]))
+            options.append((area, u, v, d))
+        if options:
+            area, u, v, d = max(options)
+            p = self._world(u, v, d, c["intrinsic_cv"], c["extrinsic_cv"])
+            # Median-depth centroid can land on a noisy edge; the handle is narrow.
+            return p
+        # Geometric fallback for heavily occluded handles.
+        poses = obs["endpose"]
+        arm = "left" if sign < 0 else "right"
+        ee = poses[arm][:3]
+        return np.array([ee[0] + sign*.053, -.25, .81])
 
-        return ball, handles
-
-    @staticmethod
-    def _pose_action(obs, arm, target, grip):
+    def _action(self, obs, arm_target=None, grip=None):
         action = []
-        for side in ("left", "right"):
-            p = np.asarray(obs["endpose"][side], dtype=float)
-            if side == arm and target is not None:
-                xyz = target
+        for name in ("left", "right"):
+            p = np.asarray(obs["endpose"][name], dtype=float)
+            pos = p[:3].copy()
+            quat = p[3:7].copy()
+            g = float(obs["qpos"][name+"_gripper"])
+            if self.arm == name and arm_target is not None:
+                pos = np.asarray(arm_target, dtype=float)
                 quat = DOWN
-                g = grip
-            else:
-                xyz, quat = p[:3], p[3:7]
-                g = float(obs["endpose"].get(side + "_gripper", 1.0))
-            action.extend([float(xyz[0]), float(xyz[1]), float(xyz[2])])
-            action.extend([float(v) for v in quat])
-            action.append(float(g))
+                g = float(grip)
+            action.extend(pos.tolist() + quat.tolist() + [g])
         return {"type": "ee", "action": action}
 
-    def act(self, obs: dict) -> dict:
-        ball, handles = self._vision(obs)
+    def act(self, obs):
         step = int(obs["step"])
+        q = obs["qpos"]
+        end = obs["endpose"]
+        detected = self._detections(obs)
+        if detected is not None:
+            p, uv = detected
+            self.hist.append((step, p))
+            self.hist = self.hist[-8:]
 
-        # Infer which end of the ramp is the exit from the ball's first motion.
-        if self.arm is None and self.ball_direction is not None:
-            self.arm = "right" if self.ball_direction > 0 else "left"
+        if self.stage == "choose":
+            # The ball starts at the high end; the bat is placed at the opposite end.
+            if detected is None:
+                return self._action(obs)
+            x = detected[0][0]
+            self.exit_sign = -1 if x > .08 else 1
+            self.arm = "left" if self.exit_sign < 0 else "right"
+            h = self._handle(obs, self.exit_sign)
+            self.grasp = h.copy()
+            self.target = np.array([h[0], h[1], h[2]+.12])
+            self.stage = "approach"
 
-        if self.arm is None:
-            # Give the ball a frame or two to reveal its direction.
-            return self._pose_action(obs, "left", None, 1.0)
+        if self.stage == "approach":
+            goal = self.grasp + np.array([0., 0., .32])
+            cur = end[self.arm][:3]
+            if np.linalg.norm(cur-goal) < .035:
+                self.stage = "lower"
+            return self._action(obs, goal, 1.)
 
-        if self.grasp is None and handles:
-            sign = -1 if self.arm == "left" else 1
-            # Handle candidates are typically only on the exit side; choose the
-            # one closest to the corresponding robot in world x.
-            handle = min(handles, key=lambda h: abs(h[0][0] - sign * 0.25))[0]
-            # Grip the lower half of the visible shaft, away from the disc.
-            self.grasp = handle.copy()
-            self.grasp[1] -= 0.03
+        if self.stage == "lower":
+            goal = self.grasp + np.array([0., 0., .12])
+            cur = end[self.arm][:3]
+            if np.linalg.norm(cur-goal) < .025:
+                self.stage = "close"
+            return self._action(obs, goal, 1.)
 
-        if self.phase == 0 and self.grasp is not None:
-            # Move above the handle with the gripper open.
-            target = self.grasp + np.array([0., 0., 0.12 + 0.025])
-            self.phase = 1
-            return self._pose_action(obs, self.arm, target, 1.0)
+        if self.stage == "close":
+            self.pick_wait += 1
+            goal = self.grasp + np.array([0., 0., .12])
+            if self.pick_wait > 2:
+                # From the visible red edge of the bat, its centre sits about 11 cm
+                # farther from the robot than the grasp point.
+                self.offset = np.array([0., .105, -.015])
+                self.stage = "lift"
+                bx = (self.line_x + self.exit_sign*.018) if self.line_x is not None else (self.grasp[0] - self.exit_sign*.055)
+                self.target = np.array([bx, .11, .87])
+            return self._action(obs, goal, 0.)
 
-        if self.phase == 1 and self.grasp is not None:
-            # Close around the wooden handle.
-            target = self.grasp + np.array([0., 0., 0.12])
-            self.phase = 2
-            return self._pose_action(obs, self.arm, target, 0.0)
+        if self.stage == "lift":
+            # Raise the bat before translating it across the table. This keeps the
+            # disc and handle clear of the holder and gives IK a reachable waypoint.
+            goal = self.grasp + np.array([0., 0., .24])
+            if np.linalg.norm(end[self.arm][:3]-goal) < .035:
+                self.stage = "ready"
+            return self._action(obs, goal, 0.)
 
-        if self.phase == 2:
-            # Lift clear of the holder before translating the bat.
-            target = self.grasp + np.array([0., 0., 0.17])
-            self.phase = 3
-            return self._pose_action(obs, self.arm, target, 0.0)
+        if self.stage == "ready":
+            # Follow the ball's measured path along the ramp while there is still
+            # time to get the disc to the exit. Different layouts have different
+            # y offsets, so a fixed staging point misses some of them.
+            if self.hist:
+                # The ramp's lateral lane is visible from the first frame and is
+                # mostly constant until the ball leaves the lip.
+                self.target[1] = float(self.hist[-1][1][1])
+            if len(self.hist) >= 3:
+                hs = self.hist[-4:]
+                ts = np.array([a[0] for a in hs], float) * .06
+                ps = np.array([a[1] for a in hs])
+                tt = ts-ts.mean()
+                vel = (tt[:, None]*(ps-ps.mean(axis=0))).sum(axis=0) / max(1e-8, (tt*tt).sum())
+                now = hs[-1][1]
+                bx = (self.line_x+self.exit_sign*.018) if self.line_x is not None else (self.grasp[0]-self.exit_sign*.055)
+                tau = (bx-now[0])/vel[0] if abs(vel[0]) > .05 else 0.
+                if 0. <= tau < 1.8:
+                    if self.line_x is not None:
+                        tline = (self.line_x-now[0])/vel[0] if abs(vel[0]) > .05 else 0.
+                        tair = max(0., tau-max(0., tline))
+                    else:
+                        tair = max(0., tau-.08)
+                    pred = now + vel*tau
+                    pred[2] -= 4.9*tair*tair
+                    self.target = np.array([bx, pred[1], np.clip(pred[2], .84, 1.08)])
+            disc = self.target
+            goal = disc - self.offset + np.array([0., 0., .12])
+            if np.linalg.norm(end[self.arm][:3]-goal) < .035:
+                self.stage = "track"
+            return self._action(obs, goal, 0.)
 
-        if self.phase == 3:
-            # The ball leaves the ramp travelling along x while remaining in
-            # its y lane. Move the bat from its holder (in front of the arm)
-            # back across the table into that lane, and lift its centre just
-            # above the ball's height at the lip.
-            self.target_disc = self.grasp + np.array([0., 0.30, 0.18])
-            self.phase = 4
-
-        if self.target_disc is not None:
-            # The bat stand is offset in front of the ramp, and each run puts
-            # the ball in a different lane. Keep the disc face centred on the
-            # ball's measured world y lane while it is still on the ramp.
-            if self.last_ball is not None:
-                self.target_disc[1] = self.last_ball[1] - self.disc_offset[1]
-                if self.ball_direction is not None and self.ball_direction * self.last_ball[0] > 0.10:
-                    # Match the ball's observed height near the exit lip.
-                    self.target_disc[2] = self.last_ball[2] + 0.10
-            return self._pose_action(obs, self.arm, self.target_disc, 0.0)
-
-        return self._pose_action(obs, self.arm, None, 1.0)
+        # Predict the ball where it will cross the bat's vertical face (normal to x).
+        if len(self.hist) >= 3:
+            hs = self.hist[-4:]
+            ts = np.array([a[0] for a in hs], float) * .06
+            ps = np.array([a[1] for a in hs])
+            tt = ts - ts.mean()
+            vel = (tt[:, None] * (ps-ps.mean(axis=0))).sum(axis=0) / max(1e-8, (tt*tt).sum())
+            now = hs[-1][1]
+            # Stage the face just beyond the painted exit line so contact happens
+            # before the ball has dropped to table height.
+            bat_x = (self.line_x + self.exit_sign*.018) if self.line_x is not None else (self.grasp[0] - self.exit_sign*.055)
+            vx = vel[0]
+            tau = (bat_x-now[0])/vx if abs(vx) > .05 else 2.
+            # Begin translating only when the crossing is close enough to be useful.
+            if -.08 < tau < .85:
+                tau = max(0., tau)
+                pred = now + vel*tau
+                tline = (self.line_x-now[0])/vx if self.line_x is not None else 0.
+                tair = max(0., tau-max(0., tline))
+                pred[2] -= 4.9*tair*tair
+                self.target = np.array([bat_x, pred[1], max(.84, pred[2])])
+        if self.target is None:
+            self.target = np.array([self.grasp[0], .11, .87])
+        if self.stage == "track":
+            self.target[0] = (self.line_x + self.exit_sign*.018) if self.line_x is not None else (self.grasp[0] - self.exit_sign*.055)
+            if self.hist:
+                self.target[1] = float(self.hist[-1][1][1])
+        goal = self.target - self.offset + np.array([0., 0., .12])
+        return self._action(obs, goal, 0.)
